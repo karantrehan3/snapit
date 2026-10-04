@@ -56,9 +56,8 @@ Two gaps remain, both deliberate rather than forgotten:
   where it began relative to that origin. `videoTimeSec` converts any session-clock moment onto the
   video's clock, so a repro step or a console error seeks the recording to the frame it happened on.
   A recording taken with no session open still writes its own bundle exactly as before.
-- **The retro buffer cannot be armed in the background.** What shipped trims a recording you
-  started; instant replay means buffering with no session at all. A posture change, not an encoder
-  problem — the encoder is ready.
+- ~~The retro buffer cannot be armed in the background.~~ **Fixed 2026-10-05.** Instant replay
+  buffers with no session at all — off by default, armed from Settings, saved with `⌘⇧6`. See M1.2.
 
 ### M1.0 — Hygiene
 
@@ -132,11 +131,21 @@ conflict has to be resolved first.
   still handles every untrimmed recording. Trimming also rebases the reported duration and the
   markers, which would otherwise both point past the end of the file.
 
-  **Still open: arming it in the background.** What shipped trims a recording you started — you must
-  still have pressed record. The ShadowPlay reading of "bugs are noticed after they happen" needs
-  snapit buffering continuously with no active session, which is a posture change (always-capturing
-  tray state, a visible armed indicator, battery cost) rather than an encoder problem. The encoder
-  is ready for it; the product decision is not made.
+  **Armed in the background (2026-10-05).** The posture change is made. A hidden window holds the
+  ring buffer and `instantReplay.ts` arms it from Settings; `⌘⇧6` writes whatever it is holding as a
+  normal capture bundle. Three things were made deliberately cheap, because this runs for hours and
+  the cost is paid by somebody not thinking about snapit at all: 10 fps, downscaled to a 1280px long
+  edge, and no audio — a microphone open permanently is a different product.
+
+  **Off by default, and that default should not change lightly.** Armed, snapit is capturing a
+  display continuously and macOS shows its screen-recording indicator the whole time. That is
+  correct and is not worked around: somebody who has forgotten this is on should be reminded by
+  their own menu bar rather than by a file.
+
+  The failure this feature cannot afford is silence — a buffer that reports armed and is not
+  running. So arming logs, a renderer failure outranks a later "off" report, and the re-arm after a
+  save goes through a path that cannot be skipped. That last one was a real bug, caught by its test:
+  the buffer stopped at the first save while snapit went on reporting it as running.
 
 ### M1.3 — The browser collector
 

@@ -29,7 +29,7 @@
 
 ## What it is
 
-**snapit** is a desktop tray app that lives in your menu bar and gives you three capture modes
+**snapit** is a desktop tray app that lives in your menu bar and gives you four capture modes
 behind global hotkeys — plus an editor for images you already have:
 
 - **Screenshot** (`⌘⇧9`) — freeze the screen, drag a resizable selection box, annotate it, then
@@ -38,6 +38,10 @@ behind global hotkeys — plus an editor for images you already have:
   audio, and record to a native `.mp4`.
 - **Record silent** (`⌘⇧7`) — same source/region picker and frame rate, with no audio. Saves a
   silent `.mp4` by default, or an animated `.gif` if you switch the format toggle.
+- **Instant replay** (`⌘⇧6`) — off by default. Turn it on in Settings and snapit keeps the last 30
+  seconds, minute or three minutes of your screen, so a bug you have already hit does not have to
+  happen twice. While it is armed snapit is capturing a display continuously, and macOS shows its
+  screen-recording indicator the whole time.
 - **Open image** — right-click a `PNG` / `JPG` / `WEBP` in Finder → **Open With → snapit** (or use
   the tray's **Open image…**), annotate it with the full toolset, and save a copy or overwrite the
   original.
@@ -146,6 +150,7 @@ that never opens `chrome://extensions` is a working snapit.
 | Open screenshot capture          | `⌘⇧9` _(configurable)_ |
 | Open recording                   | `⌘⇧8` _(configurable)_ |
 | Open silent recording (MP4/GIF)  | `⌘⇧7` _(configurable)_ |
+| Save instant replay              | `⌘⇧6` _(configurable)_ |
 | Copy annotated image             | `⌘C`                   |
 | Undo / Redo                      | `⌘Z` / `⌘⇧Z` (or `⌘Y`) |
 | Delete selected shape            | `Delete` / `Backspace` |

@@ -23,6 +23,15 @@ import {
 import { captureDisplay, getDisplaySource, type DisplaySource } from './capture'
 import { setCaptureMarkers } from './markerStore'
 import { createSessionManager } from './session'
+import {
+  armReplay,
+  disarmReplay,
+  registerReplayIpc,
+  replayState,
+  saveReplay,
+  stopReplay,
+  type ReplayState
+} from './instantReplay'
 import { startCollectorBridge, stopCollectorBridge } from './collector/bridge'
 import {
   EXPECTED_EXTENSION_VERSION,
@@ -667,7 +676,7 @@ async function startCapture(mode: CaptureMode): Promise<void> {
 
 function registerHotkeys(): void {
   globalShortcut.unregisterAll()
-  const { screenshotHotkey, recordHotkey, gifHotkey } = getSettings()
+  const { screenshotHotkey, recordHotkey, gifHotkey, replayHotkey } = getSettings()
   if (!globalShortcut.register(screenshotHotkey, () => void startCapture('screenshot'))) {
     console.error(`[snapit] Failed to register screenshot hotkey: ${screenshotHotkey}`)
   }
@@ -676,6 +685,11 @@ function registerHotkeys(): void {
   }
   if (!globalShortcut.register(gifHotkey, () => void startCapture('gif'))) {
     console.error(`[snapit] Failed to register gif hotkey: ${gifHotkey}`)
+  }
+  // Registered whatever the setting says, so the chord does something explicable when
+  // instant replay is off rather than silently belonging to nothing.
+  if (!globalShortcut.register(replayHotkey, () => void saveInstantReplay())) {
+    console.error(`[snapit] Failed to register instant replay hotkey: ${replayHotkey}`)
   }
 }
 
@@ -784,12 +798,53 @@ async function endBrowserSession(): Promise<void> {
   }
 }
 
+/** Arm or disarm the rolling buffer to match Settings. Safe to call repeatedly. */
+function syncInstantReplay(): void {
+  const { instantReplay } = getSettings()
+  if (!instantReplay.enabled) {
+    disarmReplay()
+    return
+  }
+  // Caught rather than floated: `void` on a rejecting promise loses the reason, and the
+  // failure this feature cannot afford is the one where the buffer silently is not running.
+  void armReplay(instantReplay.seconds).catch((err: unknown) => {
+    console.error('[snapit] could not arm instant replay:', err)
+  })
+}
+
 /**
- * Begin the capture: trim the collector back to now, and start recording the browser
- * window snapit opened. No source picker — snapit launched the window, so it knows
- * which one, and being asked to point at it would be the interface apologising for
- * its own implementation.
+ * Save what the buffer holds.
+ *
+ * Deliberately silent when nothing is armed. This is reachable from a hotkey, and a
+ * dialog saying "nothing was recorded" every time somebody mistypes a chord is worse
+ * than nothing happening.
  */
+async function saveInstantReplay(): Promise<void> {
+  const state = replayState()
+  if (state.status !== 'armed') {
+    if (state.status === 'failed') {
+      notifyProblem('Instant replay is not running', state.why)
+    }
+    return
+  }
+  const saved = await saveReplay()
+  if (!saved || saved.bytes.byteLength === 0) {
+    notifyProblem(
+      'Nothing to save yet',
+      'The replay buffer was empty. Give it a few seconds after arming, then try again.'
+    )
+    return
+  }
+  const bytes = saved.bytes
+  // A replay has no markers and no reported duration — it is however much of the window
+  // survived trimming, and `persistRecording` measures that from the file itself.
+  await persistRecording(
+    bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer,
+    'mp4',
+    { durationMs: state.seconds * 1000 }
+  )
+}
+
 /**
  * Record the window the extension is collecting from.
  *
@@ -887,6 +942,33 @@ function webCaptureItems(): Electron.MenuItemConstructorOptions[] {
 }
 
 /**
+ * Instant replay in the tray, which is the only place its state is visible.
+ *
+ * Absent when it is switched off rather than shown disabled: a menu item for something
+ * somebody has not turned on is clutter, and Settings is where it gets turned on. When it
+ * is on, the label says how much is being kept — it is the one reminder that snapit is
+ * watching the screen, and it should not be subtle.
+ */
+function replayItems(): Electron.MenuItemConstructorOptions[] {
+  const state = replayState()
+  const { replayHotkey } = getSettings()
+  if (state.status === 'off') return []
+  if (state.status === 'failed') {
+    return [{ label: 'Instant replay stopped', enabled: false }]
+  }
+  if (state.status === 'arming') return [{ label: 'Instant replay starting…', enabled: false }]
+  const label = state.seconds >= 60 ? `${state.seconds / 60} min` : `${state.seconds}s`
+  return [
+    {
+      label: `Save last ${label}`,
+      accelerator: replayHotkey,
+      registerAccelerator: false,
+      click: () => void saveInstantReplay()
+    }
+  ]
+}
+
+/**
  * The menu bar item.
  *
  * Actions only, and only the ones with a right moment. It used to be the app's
@@ -899,7 +981,7 @@ function webCaptureItems(): Electron.MenuItemConstructorOptions[] {
  * whole reason snapit stays resident.
  */
 function buildTray(): void {
-  const { screenshotHotkey, recordHotkey, gifHotkey } = getSettings()
+  const { screenshotHotkey, recordHotkey, gifHotkey, replayHotkey } = getSettings()
   const template: Electron.MenuItemConstructorOptions[] = [
     // accelerator renders as native key symbols (⌘⇧9 on macOS, Ctrl+Shift+9 elsewhere);
     // registerAccelerator: false keeps it display-only — globalShortcut already fires it.
@@ -921,6 +1003,7 @@ function buildTray(): void {
       registerAccelerator: false,
       click: () => void startCapture('gif')
     },
+    ...replayItems(),
     ...webCaptureItems(),
     { type: 'separator' },
     { label: 'Open snapit', click: () => openWindow('home') },
@@ -1186,6 +1269,13 @@ app.whenReady().then(() => {
    * The Chrome extension's way in. Beside the MCP server and held to the same posture:
    * loopback only, its own token, its own reasons to be revoked.
    */
+  // The rolling buffer, if it is switched on. Nothing is captured until it is.
+  registerReplayIpc((state: ReplayState) => {
+    if (state.status === 'failed') console.warn('[snapit] instant replay:', state.why)
+    buildTray()
+  })
+  syncInstantReplay()
+
   startCollectorBridge({
     token: () => getSettings().collectorToken,
     extensionId,
@@ -1651,9 +1741,14 @@ app.whenReady().then(() => {
     refreshLibrary()
     return { ok: true }
   })
+  ipcMain.handle('replay:state', () => replayState())
+
   ipcMain.handle('settings:set', (_event, partial: Partial<Settings>) => {
     const next = setSettings(partial)
     registerHotkeys()
+    // Switching instant replay on or off has to take effect now, not at next launch —
+    // somebody turning it off is turning off a screen capture.
+    syncInstantReplay()
     buildTray()
     return next
   })
@@ -1684,4 +1779,5 @@ app.on('will-quit', () => {
   globalShortcut.unregisterAll()
   stopMcpServer()
   stopCollectorBridge()
+  stopReplay()
 })

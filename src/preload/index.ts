@@ -194,9 +194,12 @@ export type ExtensionStatus = {
 export type SignInMethod = { provider: string; kind: string; detail: string }
 
 export type Settings = {
+  /** Keep the last N seconds of the screen. Off by default — see main/instantReplay.ts. */
+  instantReplay: { enabled: boolean; seconds: number }
   screenshotHotkey: string
   recordHotkey: string
   gifHotkey: string
+  replayHotkey: string
   saveDir: string
   bundleRecordings: boolean
   capture: CapturePrefs
@@ -386,6 +389,42 @@ const api = {
    * over — so they do not end up only in a console nobody has open.
    */
   reportProblem: (title: string, body: string): void => ipcRenderer.send('app:report-problem', title, body),
+  /**
+   * Instant replay. Only the hidden buffer window uses these — see main/instantReplay.ts.
+   *
+   * It is a window rather than a service because the encoder is WebCodecs, which lives in
+   * a renderer; main drives it over these channels and never sees a frame.
+   */
+  replayReady: (): void => ipcRenderer.send('replay:ready'),
+  replayArmed: (armed: boolean): void => ipcRenderer.send('replay:armed', armed),
+  replayFailed: (why: string): void => ipcRenderer.send('replay:failed', why),
+  replayRearm: (): void => ipcRenderer.send('replay:rearm'),
+  replaySaved: (requestId: string, bytes: Uint8Array | null): void =>
+    ipcRenderer.send('replay:saved', requestId, bytes),
+  onReplayArm: (cb: (opts: { sourceId: string; seconds: number }) => void): (() => void) => {
+    const handler = (_e: unknown, opts: { sourceId: string; seconds: number }): void => cb(opts)
+    ipcRenderer.on('replay:arm', handler)
+    return () => ipcRenderer.removeListener('replay:arm', handler)
+  },
+  onReplayDisarm: (cb: () => void): (() => void) => {
+    const handler = (): void => cb()
+    ipcRenderer.on('replay:disarm', handler)
+    return () => ipcRenderer.removeListener('replay:disarm', handler)
+  },
+  onReplaySave: (cb: (requestId: string) => void | Promise<void>): (() => void) => {
+    const handler = (_e: unknown, id: string): void => void cb(id)
+    ipcRenderer.on('replay:save', handler)
+    return () => ipcRenderer.removeListener('replay:save', handler)
+  },
+
+  /** Instant replay, as Settings shows it. */
+  replayState: (): Promise<
+    | { status: 'off' }
+    | { status: 'arming' }
+    | { status: 'armed'; seconds: number }
+    | { status: 'failed'; why: string }
+  > => ipcRenderer.invoke('replay:state'),
+
   /** Settings. */
   getSettings: (): Promise<Settings> => ipcRenderer.invoke('settings:get'),
   /**

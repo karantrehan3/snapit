@@ -10,12 +10,27 @@ import { pageStyle } from './styles'
  * recordings are saved as bundles.
  * Persisted via the main process (settings.json in userData).
  */
+type ReplayStatus = Awaited<ReturnType<typeof window.snapit.replayState>>
+
 export function Settings(): ReactElement {
   const [settings, setSettings] = useState<SettingsType | null>(null)
   const [saved, setSaved] = useState(false)
+  const [replay, setReplay] = useState<ReplayStatus>({ status: 'off' })
 
   useEffect(() => {
     void window.snapit.getSettings().then(setSettings)
+  }, [])
+
+  // Polled while this panel is open. A checkbox reading "on" above a buffer that never
+  // started — Screen Recording refused, most likely — is exactly the silence instant
+  // replay cannot afford, and this is the only place somebody looks for the answer.
+  useEffect(() => {
+    const read = (): void => {
+      void window.snapit.replayState().then(setReplay)
+    }
+    read()
+    const timer = setInterval(read, REPLAY_POLL_MS)
+    return () => clearInterval(timer)
   }, [])
 
   if (!settings) return <div style={pageStyle}>Loading…</div>
@@ -47,6 +62,42 @@ export function Settings(): ReactElement {
 
       <Field label="GIF hotkey">
         <HotkeyInput value={settings.gifHotkey} onChange={(v) => patch({ gifHotkey: v })} />
+      </Field>
+
+      <Field
+        label="Instant replay"
+        hint="snapit keeps the last few seconds of your screen, so a bug you have already hit does not have to happen twice. While it is on, snapit is capturing a display continuously — macOS shows its recording indicator the whole time."
+      >
+        <label style={checkboxRow}>
+          <input
+            type="checkbox"
+            checked={settings.instantReplay.enabled}
+            onChange={(e) =>
+              patch({ instantReplay: { ...settings.instantReplay, enabled: e.target.checked } })
+            }
+          />
+          Keep the last
+          <select
+            style={{ ...inputStyle, width: 'auto', marginLeft: 6 }}
+            value={settings.instantReplay.seconds}
+            disabled={!settings.instantReplay.enabled}
+            onChange={(e) =>
+              patch({ instantReplay: { ...settings.instantReplay, seconds: Number(e.target.value) } })
+            }
+          >
+            <option value={30}>30 seconds</option>
+            <option value={60}>1 minute</option>
+            <option value={180}>3 minutes</option>
+          </select>
+        </label>
+        <ReplayStatusLine state={replay} />
+      </Field>
+
+      <Field
+        label="Save replay hotkey"
+        hint="Writes whatever the buffer is holding. Does nothing while instant replay is off."
+      >
+        <HotkeyInput value={settings.replayHotkey} onChange={(v) => patch({ replayHotkey: v })} />
       </Field>
 
       <Field label="Save folder">
@@ -105,6 +156,32 @@ export function Settings(): ReactElement {
       </div>
     </div>
   )
+}
+
+/** How often Settings re-reads whether the buffer is actually running. */
+const REPLAY_POLL_MS = 2000
+
+/**
+ * What instant replay is really doing, as opposed to what the checkbox says.
+ *
+ * Silent when it is off, because "off" is what an unticked box already means. The case
+ * this exists for is `failed`: the setting saved, the box is ticked, and nothing is
+ * being buffered.
+ */
+function ReplayStatusLine({ state }: { state: ReplayStatus }): ReactElement | null {
+  if (state.status === 'off') return null
+  if (state.status === 'arming') return <p style={replayNote}>Starting…</p>
+  if (state.status === 'failed') {
+    return <p style={{ ...replayNote, color: 'var(--danger-ink)' }}>Not running. {state.why}</p>
+  }
+  const window_ = state.seconds >= 60 ? `${state.seconds / 60} min` : `${state.seconds}s`
+  return <p style={replayNote}>Running — keeping the last {window_}.</p>
+}
+
+const replayNote: CSSProperties = {
+  margin: '6px 0 0',
+  fontSize: 'var(--t-small)',
+  color: 'var(--ink-2)'
 }
 
 const checkboxRow: CSSProperties = {

@@ -10,6 +10,8 @@ export type Settings = {
   screenshotHotkey: string
   recordHotkey: string
   gifHotkey: string
+  /** Save what instant replay is holding. Does nothing while it is off. */
+  replayHotkey: string
   saveDir: string
   /**
    * Write recordings as a bundle folder (media + meta.json + report.html) instead of
@@ -29,6 +31,13 @@ export type Settings = {
   collectorToken: string
   /** Port the local MCP server listens on (127.0.0.1 only). */
   mcpPort: number
+  /**
+   * Keep the last N seconds of the screen, so a bug need not be reproduced.
+   *
+   * Off by default and deliberately so: armed, snapit is continuously capturing a
+   * display. That is a posture somebody opts into, not one they discover.
+   */
+  instantReplay: { enabled: boolean; seconds: number }
   /** What the capture bar was set to last time. See capturePrefs.ts. */
   capture: CapturePrefs
   /**
@@ -46,15 +55,26 @@ function defaults(): Settings {
     screenshotHotkey: 'CommandOrControl+Shift+9',
     recordHotkey: 'CommandOrControl+Shift+8',
     gifHotkey: 'CommandOrControl+Shift+7',
+    replayHotkey: 'CommandOrControl+Shift+6',
     saveDir: join(app.getPath('pictures'), 'snapit'),
     bundleRecordings: true,
     mcpToken: randomBytes(24).toString('hex'),
     ownerId: `usr-${randomBytes(8).toString('hex')}`,
     collectorToken: randomBytes(24).toString('hex'),
     mcpPort: DEFAULT_MCP_PORT,
+    instantReplay: { enabled: false, seconds: 30 },
     capture: defaultCapture(),
     hasSeenWelcome: false
   }
+}
+
+/** Only the three windows the UI offers; anything else is somebody editing the file. */
+const REPLAY_SECONDS = [30, 60, 180]
+
+function coerceReplay(raw: unknown): Settings['instantReplay'] {
+  const o = (raw ?? {}) as Record<string, unknown>
+  const seconds = typeof o.seconds === 'number' && REPLAY_SECONDS.includes(o.seconds) ? o.seconds : 30
+  return { enabled: o.enabled === true, seconds }
 }
 
 let cache: Settings | null = null
@@ -70,6 +90,7 @@ function coerce(raw: unknown): Settings {
     screenshotHotkey: typeof o.screenshotHotkey === 'string' ? o.screenshotHotkey : d.screenshotHotkey,
     recordHotkey: typeof o.recordHotkey === 'string' ? o.recordHotkey : d.recordHotkey,
     gifHotkey: typeof o.gifHotkey === 'string' ? o.gifHotkey : d.gifHotkey,
+    replayHotkey: typeof o.replayHotkey === 'string' ? o.replayHotkey : d.replayHotkey,
     saveDir: typeof o.saveDir === 'string' ? o.saveDir : d.saveDir,
     bundleRecordings: typeof o.bundleRecordings === 'boolean' ? o.bundleRecordings : d.bundleRecordings,
     mcpToken: typeof o.mcpToken === 'string' && o.mcpToken.length > 0 ? o.mcpToken : d.mcpToken,
@@ -79,6 +100,7 @@ function coerce(raw: unknown): Settings {
         ? o.collectorToken
         : d.collectorToken,
     mcpPort: typeof o.mcpPort === 'number' && Number.isInteger(o.mcpPort) ? o.mcpPort : d.mcpPort,
+    instantReplay: coerceReplay(o.instantReplay),
     capture: coerceCapture(o.capture),
     hasSeenWelcome: o.hasSeenWelcome === true
   }
@@ -91,9 +113,11 @@ function sanitize(partial: Partial<Settings>): Partial<Settings> {
   if (typeof o.screenshotHotkey === 'string') out.screenshotHotkey = o.screenshotHotkey
   if (typeof o.recordHotkey === 'string') out.recordHotkey = o.recordHotkey
   if (typeof o.gifHotkey === 'string') out.gifHotkey = o.gifHotkey
+  if (typeof o.replayHotkey === 'string') out.replayHotkey = o.replayHotkey
   if (typeof o.saveDir === 'string') out.saveDir = o.saveDir
   if (typeof o.bundleRecordings === 'boolean') out.bundleRecordings = o.bundleRecordings
   if (o.capture !== undefined) out.capture = coerceCapture(o.capture)
+  if (o.instantReplay !== undefined) out.instantReplay = coerceReplay(o.instantReplay)
   return out
 }
 

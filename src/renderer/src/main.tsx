@@ -3,9 +3,10 @@ import './styles/tokens.css'
 import { createRoot } from 'react-dom/client'
 import { Overlay } from './Overlay'
 import { Welcome } from '@renderer/features/welcome/Welcome'
+import { InstantReplay } from '@renderer/features/replay/InstantReplay'
 
 /**
- * One renderer bundle, four windows.
+ * One renderer bundle, five windows.
  *
  * `#home` is the application: the shell, with every section inside it. Settings and
  * About used to be routes here and windows of their own — they are routes of the shell
@@ -13,7 +14,9 @@ import { Welcome } from '@renderer/features/welcome/Welcome'
  *
  * What is left a window is what has to be: the capture overlay (transparent,
  * click-through, created once and reused), first run (shown before there is an app to be
- * inside), and the image editor (a document with its own undo stack).
+ * inside), the image editor (a document with its own undo stack), and instant replay's
+ * rolling buffer — a window nobody ever sees, which exists because the encoder is
+ * WebCodecs and WebCodecs lives in a renderer.
  */
 
 // Lazy so the editor's Konva bundle (~1.4 MB) loads only for the #edit window and never
@@ -36,6 +39,9 @@ const isShell = route === 'home' || route.startsWith('home/')
 const view =
   route === 'welcome' ? (
     <Welcome />
+  ) : route === 'replay' ? (
+    // A window that is never shown: the rolling buffer behind "save the last N seconds".
+    <InstantReplay />
   ) : isShell ? (
     <Suspense fallback={null}>
       <Shell />

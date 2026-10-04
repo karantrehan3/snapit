@@ -3,6 +3,39 @@
 All notable changes to snapit are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [5.1.0] - 2026-10-05
+
+snapit can keep the last few seconds of your screen, so a bug you have already hit does not
+have to happen twice. This was the one capture feature Jam has had and snapit has not since
+`ROADMAP.md` M1.2 — and it was never an encoder problem. The ring buffer that trims a
+recording has been there since 5.0.0; what was missing is snapit watching the screen with
+nobody having pressed Record.
+
+### Instant replay
+
+- **Off by default, and that default should not change lightly.** Armed, snapit is capturing
+  a display continuously. macOS shows its screen-recording indicator the whole time, which
+  is correct and is not worked around — somebody who has forgotten this is on deserves to be
+  reminded by their own menu bar rather than by a file.
+- **Turn it on in Settings**, choose 30 seconds, 1 minute or 3 minutes, and press `⌘⇧6` to
+  write whatever the buffer is holding. It lands as a normal capture bundle, so it opens in
+  the library, exports, and reaches Claude Code like anything else.
+- **Deliberately cheap**, because it runs for hours and the cost is paid by somebody who is
+  not thinking about snapit at all: 10 frames a second, downscaled to a 1280px long edge,
+  and no audio. A microphone open permanently is a different product; a recording made after
+  the fact can still have narration.
+- **It buffers in a window of its own.** The capture overlay is shown, hidden and re-rendered
+  constantly, and a buffer that had to survive all of that would be one that occasionally
+  does not.
+
+### Fixed
+
+- **Instant replay stopped buffering after the first save**, while continuing to report
+  itself as armed. The renderer restarts its encoder after handing over a replay and asks
+  the app to re-arm; that request went through the path that skips when the state already
+  says armed. Found by its own test before it shipped. A buffer that reports running and is
+  not is the one outcome worse than the feature being off.
+
 ## [5.0.0] - 2026-10-04
 
 snapit can collect from the browser you are already signed in to. Until now it launched its

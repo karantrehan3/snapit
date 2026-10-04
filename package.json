@@ -1,6 +1,6 @@
 {
   "name": "snapit",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "description": "Local QA tool — Lightshot-style screenshots, recording, and live session analysis",
   "main": "./out/main/index.js",
   "author": "Karan Trehan",
