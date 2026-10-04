@@ -277,3 +277,27 @@ describe('stopping', () => {
     expect(replayState()).toEqual({ status: 'off' })
   })
 })
+
+describe('a window that reloads', () => {
+  // HMR in development replaces this component, and a crashed renderer is replaced too.
+  // Either way the encoder goes with it, while main still believes it is armed — the
+  // same stale-state shape as the save bug, reached a different way.
+  test('re-arms, instead of reporting a buffer that is not running', async () => {
+    await arm(30)
+    sent.length = 0
+
+    emit('replay:ready')
+    await vi.waitFor(() => expect(sent.some((s) => s.channel === 'replay:arm')).toBe(true))
+    emit('replay:armed', true)
+
+    expect(replayState()).toEqual({ status: 'armed', seconds: 30 })
+  })
+
+  test('does not double-arm during a normal first arm', async () => {
+    // `replay:ready` fires mid-arm every time a window is created; re-arming on it
+    // unconditionally would send two.
+    await arm(30)
+
+    expect(sent.filter((s) => s.channel === 'replay:arm')).toHaveLength(1)
+  })
+})

@@ -170,6 +170,14 @@ export function registerReplayIpc(onChange: (state: ReplayState) => void): void 
 
   ipcMain.on('replay:ready', () => {
     ready = true
+    // A window announcing itself while we already believe it is armed has reloaded —
+    // HMR in development, a replaced renderer otherwise — and its encoder went with it.
+    // Only from `armed`: `replay:ready` also fires mid-arm on every window that is
+    // created, and re-arming on that would send two.
+    if (state.status !== 'armed' || !wanted) return
+    void startBuffer(wanted.seconds).catch((err: unknown) => {
+      console.error('[snapit] could not re-arm instant replay after a reload:', err)
+    })
   })
 
   ipcMain.on('replay:armed', (_event, armed: boolean) => {

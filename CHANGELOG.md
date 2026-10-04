@@ -30,6 +30,10 @@ nobody having pressed Record.
 
 ### Fixed
 
+- **Instant replay stopped buffering when its window reloaded**, while continuing to
+  report itself as armed. The buffer lives in a renderer because WebCodecs does, so an
+  HMR update in `npm run dev` — or any replaced renderer — takes the encoder with it.
+  The window now re-announces itself and is re-armed.
 - **Instant replay stopped buffering after the first save**, while continuing to report
   itself as armed. The renderer restarts its encoder after handing over a replay and asks
   the app to re-arm; that request went through the path that skips when the state already
