@@ -3,103 +3,70 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Snap It — local-only screenshot, recording &amp; image editing</title>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>
+      Snap It: local-only screenshots, recordings and image annotation
+    </title>
     <meta
       name="description"
-      content="A local-only capture desktop app. Screenshot &amp; annotate, record video and GIFs, and open existing images to edit — straight from your menu bar. No uploads, no telemetry."
+      content="Screenshot, record MP4 or GIF, and annotate images from the menu bar. Everything stays on your machine. Optional Claude Code MCP tools for screenshots and browser sessions."
     />
-    <link rel="icon" href="build/icon.png" />
-    <meta property="og:title" content="Snap It" />
+    <meta
+      property="og:title"
+      content="Snap It: capture, annotate, record. Nothing leaves your machine."
+    />
     <meta
       property="og:description"
-      content="Local-only screenshots, video &amp; GIF recording, and image editing from your menu bar. Capture, annotate, record, edit — nothing leaves your machine."
+      content="A local-only screenshot and screen-recording tool for QA, with annotation, MP4/GIF recording, and Claude Code MCP tools."
     />
-    <meta property="og:image" content="build/icon.png" />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content="build/icon.png" />
+    <link rel="icon" href="build/icon.png" />
     <script>
-      // Apply saved theme immediately to prevent flash
-      ;(function () {
-        var t = localStorage.getItem('theme')
-        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t)
-      })()
+      (function () {
+        var t = localStorage.getItem("theme");
+        if (t !== "light" && t !== "dark")
+          t = matchMedia("(prefers-color-scheme: light)").matches
+            ? "light"
+            : "dark";
+        document.documentElement.setAttribute("data-theme", t);
+      })();
     </script>
     <style>
-      /* ── Tokens (dark default) ── */
       :root {
-        --bg: #0d0d0f;
-        --surface: #1a1a1e;
-        --surface-raised: #222226;
-        --border: #2c2c32;
-        --border-hover: #3e3e46;
-        --text: #f5f5f7;
-        --text-secondary: #8e8e93;
-        --accent: #ff453a;
-        --accent-hover: #ff6961;
-        --accent-subtle: rgba(255, 69, 58, 0.08);
-        --accent-glow: rgba(255, 69, 58, 0.15);
-        --rec-green: #30d158;
-        --rec-green-subtle: rgba(48, 209, 88, 0.1);
-        --terminal-bg: #111113;
-        --radius: 14px;
-        --radius-sm: 8px;
-        --space: clamp(4rem, 3rem + 5vw, 7rem);
+        --bg: #121214;
+        --panel: #1c1c1f;
+        --panel2: #242428;
+        --ink: #f4f4f6;
+        --muted: #9a9aa3;
+        --line: #2e2e33;
+        --red: #e94f40;
+        --red-soft: rgb(233 79 64 / 16%);
+        --hi: #ffd43b;
+        --green: #51cf66;
+        --blue: #4dabf7;
+        --sans:
+          -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter",
+          "Segoe UI", system-ui, sans-serif;
+        --mono:
+          ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
         --ease: cubic-bezier(0.16, 1, 0.3, 1);
-        --mono: 'SF Mono', 'Cascadia Code', 'JetBrains Mono', ui-monospace, monospace;
-        --sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+        --space: clamp(4.5rem, 3rem + 5vw, 8rem);
+        color-scheme: dark;
       }
-
-      @media (prefers-color-scheme: light) {
-        :root {
-          --bg: #f8f5f5;
-          --surface: #ffffff;
-          --surface-raised: #f2eeed;
-          --border: #ddd5d4;
-          --border-hover: #a1a1a6;
-          --text: #1c1210;
-          --text-secondary: #6b5a57;
-          --accent: #d70015;
-          --accent-hover: #bf0013;
-          --accent-subtle: rgba(215, 0, 21, 0.06);
-          --accent-glow: rgba(215, 0, 21, 0.1);
-          --rec-green: #248a3d;
-          --rec-green-subtle: rgba(36, 138, 61, 0.08);
-          --terminal-bg: #1e1e2e;
-        }
+      :root[data-theme="light"] {
+        --bg: #f6f6f4;
+        --panel: #ffffff;
+        --panel2: #efefec;
+        --ink: #151517;
+        --muted: #63636b;
+        --line: #dcdcd8;
+        --red-soft: rgb(233 79 64 / 10%);
+        color-scheme: light;
       }
-      :root[data-theme='dark'] {
-        --bg: #0d0d0f;
-        --surface: #1a1a1e;
-        --surface-raised: #222226;
-        --border: #2c2c32;
-        --border-hover: #3e3e46;
-        --text: #f5f5f7;
-        --text-secondary: #8e8e93;
-        --accent: #ff453a;
-        --accent-hover: #ff6961;
-        --accent-subtle: rgba(255, 69, 58, 0.08);
-        --accent-glow: rgba(255, 69, 58, 0.15);
-        --rec-green: #30d158;
-        --rec-green-subtle: rgba(48, 209, 88, 0.1);
-        --terminal-bg: #111113;
-      }
-      :root[data-theme='light'] {
-        --bg: #f8f5f5;
-        --surface: #ffffff;
-        --surface-raised: #f2eeed;
-        --border: #ddd5d4;
-        --border-hover: #a1a1a6;
-        --text: #1c1210;
-        --text-secondary: #6b5a57;
-        --accent: #d70015;
-        --accent-hover: #bf0013;
-        --accent-subtle: rgba(215, 0, 21, 0.06);
-        --accent-glow: rgba(215, 0, 21, 0.1);
-        --rec-green: #248a3d;
-        --rec-green-subtle: rgba(36, 138, 61, 0.08);
-        --terminal-bg: #1e1e2e;
-      }
-
-      /* ── Reset & base ── */
       *,
       *::before,
       *::after {
@@ -108,1834 +75,2002 @@
       html {
         scroll-behavior: smooth;
         -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
       }
       body {
         margin: 0;
         background: var(--bg);
-        color: var(--text);
-        font-family: var(--sans);
-        line-height: 1.6;
+        color: var(--ink);
+        font: 16px/1.6 var(--sans);
       }
       a {
         color: inherit;
       }
-      img {
-        max-width: 100%;
+      code,
+      kbd {
+        font: 0.88em var(--mono);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      :focus-visible {
+        outline: 2px solid var(--red);
+        outline-offset: 3px;
       }
       .wrap {
-        max-width: 1160px;
+        max-width: 1200px;
         margin: 0 auto;
-        padding: 0 1.5rem;
+        padding: 0 1.25rem;
       }
-
-      /* ── Portfolio nav ── */
-      .nav-home {
-        position: fixed;
-        top: 1rem;
-        left: 1rem;
-        z-index: 50;
+      .ic {
+        width: 1.1rem;
+        height: 1.1rem;
+        flex: none;
+      }
+      .bar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: color-mix(in srgb, var(--bg) 82%, transparent);
+        backdrop-filter: blur(14px) saturate(1.4);
+        -webkit-backdrop-filter: blur(14px) saturate(1.4);
+        border-bottom: 1px solid var(--line);
+      }
+      .bar .wrap {
         display: flex;
-        gap: 0.5rem;
+        align-items: center;
+        gap: 1rem;
+        height: 3.8rem;
       }
-      .nav-btn {
+      .brand {
         display: inline-flex;
         align-items: center;
-        gap: 0.35rem;
-        padding: 0.5rem 0.9rem;
-        border-radius: 999px;
-        font-size: 0.85rem;
-        font-weight: 600;
-        font-family: var(--sans);
+        gap: 0.6rem;
+        font: 700 1.05rem var(--sans);
+        letter-spacing: -0.01em;
         text-decoration: none;
-        color: var(--text);
-        background: color-mix(in srgb, var(--surface) 88%, transparent);
-        border: 1px solid var(--border);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      }
+      .brand img {
+        width: 1.9rem;
+        height: 1.9rem;
+      }
+      .links {
+        display: flex;
+        gap: 0.15rem;
+        margin-left: auto;
+      }
+      .links a {
+        padding: 0.35rem 0.7rem;
+        border-radius: 0.5rem;
+        color: var(--muted);
+        font-size: 0.88rem;
+        text-decoration: none;
         transition:
-          transform 0.2s var(--ease),
-          border-color 0.2s var(--ease),
-          box-shadow 0.2s var(--ease);
+          color 0.2s,
+          background 0.2s;
       }
-      .nav-btn:hover {
-        transform: translateY(-2px);
-        border-color: var(--accent);
+      .links a:hover {
+        color: var(--ink);
+        background: var(--panel);
       }
-      .nav-label {
+      .icon-btn {
+        display: inline-grid;
+        place-items: center;
+        width: 2.3rem;
+        height: 2.3rem;
+        border: 1px solid var(--line);
+        border-radius: 0.6rem;
+        background: var(--panel);
+        color: var(--ink);
+        cursor: pointer;
+        text-decoration: none;
+        transition: border-color 0.2s;
       }
-      .has-nav .hero {
-        padding-top: clamp(5rem, 3.5rem + 5vw, 7.5rem);
+      .icon-btn:hover {
+        border-color: var(--red);
       }
-
-      /* ── Hero ── */
+      .nav-home {
+        display: flex;
+        gap: 0.4rem;
+      }
+      .nav-home a {
+        padding: 0.3rem 0.7rem;
+        border: 1px solid var(--line);
+        border-radius: 0.5rem;
+        background: var(--panel);
+        font: 600 0.78rem var(--sans);
+        text-decoration: none;
+      }
+      .when-dark {
+        display: none;
+      }
+      :root[data-theme="dark"] .when-dark {
+        display: block;
+      }
+      :root[data-theme="dark"] .when-light {
+        display: none;
+      }
+      @media (max-width: 820px) {
+        .links {
+          display: none;
+        }
+        .brand {
+          margin-right: auto;
+        }
+      }
+      /* hero */
       .hero {
-        position: relative;
-        padding: clamp(4rem, 2.5rem + 5vw, 6rem) 0 var(--space);
-        overflow: hidden;
+        padding: clamp(3rem, 2rem + 4vw, 5.5rem) 0 0;
+        text-align: center;
       }
-      .hero::before {
-        content: '';
-        position: absolute;
-        top: -260px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 900px;
-        height: 520px;
-        background: radial-gradient(50% 50% at 50% 50%, var(--accent-glow), transparent 70%);
-        pointer-events: none;
-      }
-      .hero-inner {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 3rem;
+      .pill {
+        display: inline-flex;
         align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        padding: 0.3rem 0.8rem 0.3rem 0.4rem;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--panel);
+        font: 500 0.8rem var(--sans);
+        color: var(--muted);
       }
-      .hero-text {
+      .pill b {
+        padding: 0.1rem 0.5rem;
+        border-radius: 999px;
+        background: var(--red);
+        color: #fff;
+        font-weight: 600;
+        font-size: 0.72rem;
+      }
+      h1 {
+        max-width: 15ch;
+        margin: 0 auto;
+        font: 800 clamp(2.8rem, 1.4rem + 5.6vw, 6.2rem)/0.95 var(--sans);
+        letter-spacing: -0.055em;
+      }
+      .bracket {
+        position: relative;
+        display: inline-block;
+        padding: 0 0.12em;
+        color: var(--red);
+      }
+      .bracket::before,
+      .bracket::after {
+        content: "";
+        position: absolute;
+        width: 0.22em;
+        height: 0.22em;
+        border: 0.06em solid var(--ink);
+      }
+      .bracket::before {
+        left: -0.04em;
+        top: 0.06em;
+        border-right: 0;
+        border-bottom: 0;
+      }
+      .bracket::after {
+        right: -0.04em;
+        bottom: 0.02em;
+        border-left: 0;
+        border-top: 0;
+      }
+      .lede {
+        max-width: 40rem;
+        margin: 1.5rem auto 2rem;
+        font-size: 1.18rem;
+        color: var(--muted);
+      }
+      .actions {
         display: flex;
-        flex-direction: column;
-        gap: 0;
-      }
-      .hero-logo {
-        width: 80px;
-        height: 80px;
-        border-radius: 18px;
-        filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.4));
-        margin-bottom: 1.2rem;
-      }
-      .hero-text h1 {
-        font-size: clamp(2.4rem, 1rem + 4.5vw, 3.8rem);
-        font-weight: 800;
-        letter-spacing: -0.03em;
-        line-height: 1.08;
-        margin: 0;
-        text-wrap: balance;
-      }
-      .hero-text .tagline {
-        color: var(--text-secondary);
-        font-size: clamp(1rem, 0.9rem + 0.5vw, 1.2rem);
-        margin: 1rem 0 0;
-        max-width: 38ch;
-        text-wrap: pretty;
-      }
-      .hero-actions {
-        display: flex;
-        gap: 0.7rem;
         flex-wrap: wrap;
-        margin-top: 1.8rem;
+        justify-content: center;
+        gap: 0.7rem;
       }
       .btn {
         display: inline-flex;
         align-items: center;
-        gap: 0.45rem;
-        padding: 0.75rem 1.4rem;
-        border-radius: 10px;
-        font-weight: 600;
-        font-size: 0.92rem;
+        gap: 0.5rem;
+        padding: 0.8rem 1.25rem;
+        border: 1px solid var(--line);
+        border-radius: 0.75rem;
+        background: var(--panel);
+        font: 600 0.95rem var(--sans);
         text-decoration: none;
-        border: 1px solid transparent;
-        cursor: pointer;
-        transition:
-          transform 0.15s var(--ease),
-          background 0.15s var(--ease),
-          border-color 0.15s var(--ease),
-          box-shadow 0.15s var(--ease);
-      }
-      .btn:hover {
-        transform: translateY(-1px);
-      }
-      .btn:active {
-        transform: scale(0.97);
-      }
-      .btn-primary {
-        background: var(--accent);
-        color: #fff;
-      }
-      .btn-primary:hover {
-        background: var(--accent-hover);
-        box-shadow: 0 4px 20px var(--accent-glow);
-      }
-      .btn-ghost {
-        border-color: var(--border);
-        color: var(--text);
-        background: var(--surface);
-      }
-      .btn-ghost:hover {
-        border-color: var(--border-hover);
-      }
-      .hero-stack {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.4rem;
-        margin-top: 1.2rem;
-        color: var(--text-secondary);
-        font-size: 0.82rem;
-      }
-      .hero-stack span {
-        padding: 0.2rem 0.6rem;
-        border-radius: 6px;
-        background: var(--accent-subtle);
-        color: var(--accent);
-        font-weight: 500;
-        font-size: 0.78rem;
-        letter-spacing: 0.01em;
-      }
-      .hero-platforms {
-        margin-top: 0.8rem;
-        font-size: 0.82rem;
-        color: var(--text-secondary);
-      }
-      .hero-platforms strong {
-        color: var(--text);
-      }
-      .tag-exp {
-        color: var(--accent);
-        font-weight: 600;
-      }
-
-      /* ── Capture demo ── */
-      .capture-demo {
-        border-radius: 12px;
-        overflow: hidden;
-        border: 1px solid var(--border);
-        box-shadow:
-          0 8px 40px rgba(0, 0, 0, 0.3),
-          0 0 0 1px var(--accent-subtle);
-      }
-      .demo-bar {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        padding: 0.6rem 0.9rem;
-        background: var(--surface);
-        border-bottom: 1px solid var(--border);
-      }
-      .demo-dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-      }
-      .demo-dot--r {
-        background: #ff5f57;
-      }
-      .demo-dot--y {
-        background: #febc2e;
-      }
-      .demo-dot--g {
-        background: #28c840;
-      }
-      .demo-title {
-        flex: 1;
-        text-align: center;
-        font-size: 0.72rem;
-        font-family: var(--mono);
-        color: var(--text-secondary);
-        letter-spacing: 0.02em;
-      }
-      .demo-canvas {
-        background: var(--terminal-bg);
-        position: relative;
-        padding: 0;
-        min-height: 260px;
-        overflow: hidden;
-      }
-      .demo-canvas-bg {
-        position: absolute;
-        inset: 0;
-        opacity: 0.06;
-        background:
-          repeating-linear-gradient(0deg, transparent, transparent 31px, var(--text) 31px, var(--text) 32px),
-          repeating-linear-gradient(90deg, transparent, transparent 31px, var(--text) 31px, var(--text) 32px);
-      }
-      .demo-svg {
-        width: 100%;
-        height: 100%;
-        display: block;
-      }
-      .demo-shape {
-        opacity: 0;
-        transition: opacity 0.4s var(--ease);
-      }
-      .demo-shape.visible {
-        opacity: 1;
-      }
-      .demo-selection {
-        stroke-dasharray: 6 4;
-        opacity: 0.4;
-      }
-      .demo-toolbar {
-        position: absolute;
-        bottom: 12px;
-        left: 50%;
-        transform: translateX(-50%);
-        display: flex;
-        align-items: center;
-        gap: 2px;
-        padding: 4px;
-        background: color-mix(in srgb, var(--surface) 90%, transparent);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-      }
-      .tool-btn {
-        width: 32px;
-        height: 32px;
-        border: none;
-        border-radius: 7px;
-        background: none;
-        color: var(--text-secondary);
-        cursor: default;
-        display: grid;
-        place-items: center;
-        transition:
-          background 0.15s var(--ease),
-          color 0.15s var(--ease);
-        pointer-events: none;
-      }
-      .tool-btn.active {
-        background: var(--accent);
-        color: #fff;
-      }
-      .tool-btn svg {
-        width: 16px;
-        height: 16px;
-      }
-      .tool-sep {
-        width: 1px;
-        height: 20px;
-        background: var(--border);
-        margin: 0 3px;
-      }
-      .tool-colors {
-        display: flex;
-        gap: 4px;
-        margin-left: 2px;
-      }
-      .color-swatch {
-        width: 14px;
-        height: 14px;
-        border-radius: 50%;
-        border: 1.5px solid transparent;
-        transition: border-color 0.15s var(--ease);
-      }
-      .color-swatch.active {
-        border-color: var(--text);
-      }
-      .demo-toast {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%) scale(0.9);
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        padding: 0.6rem 1.2rem;
-        font-size: 0.82rem;
-        font-weight: 600;
-        color: var(--rec-green);
-        opacity: 0;
-        transition:
-          opacity 0.3s var(--ease),
-          transform 0.3s var(--ease);
-        pointer-events: none;
-        white-space: nowrap;
-      }
-      .demo-toast.visible {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(1);
-      }
-
-      /* ── Hero scene cycler ── */
-      /* The canvas is always dark (--terminal-bg), so on-canvas chrome uses fixed
-         dark values in both themes rather than theme-flipping surface variables. */
-      .demo-scene {
-        position: absolute;
-        inset: 0;
-        opacity: 0;
-        transition: opacity 0.5s var(--ease);
-        pointer-events: none;
-      }
-      .demo-scene.active {
-        opacity: 1;
-      }
-      .demo-scene .demo-svg {
-        position: absolute;
-        inset: 0;
-      }
-      .rec-region {
-        position: absolute;
-        left: 22px;
-        top: 22px;
-        right: 22px;
-        bottom: 22px;
-        border: 2px dashed var(--accent);
-        border-radius: 6px;
-      }
-      .rec-badge {
-        position: absolute;
-        top: 14px;
-        left: 16px;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 4px 10px;
-        border-radius: 6px;
-        background: rgba(26, 26, 30, 0.92);
-        border: 1px solid #2f2f36;
-        color: #f5f5f7;
-        font: 700 0.7rem var(--sans);
-        letter-spacing: 0.1em;
-      }
-      .rec-badge--gif {
-        color: var(--accent);
-      }
-      .rec-dot {
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        background: var(--accent);
-        flex: 0 0 auto;
-      }
-      .demo-scene.active .rec-dot {
-        animation: recPulse 1.2s var(--ease) infinite;
-      }
-      @keyframes recPulse {
-        0% {
-          box-shadow: 0 0 0 0 rgba(255, 69, 58, 0.5);
-        }
-        70% {
-          box-shadow: 0 0 0 8px rgba(255, 69, 58, 0);
-        }
-        100% {
-          box-shadow: 0 0 0 0 rgba(255, 69, 58, 0);
-        }
-      }
-      .rec-pill,
-      .gif-bar {
-        position: absolute;
-        bottom: 14px;
-        left: 50%;
-        transform: translateX(-50%);
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 6px 12px;
-        border-radius: 999px;
-        background: rgba(26, 26, 30, 0.92);
-        border: 1px solid #2f2f36;
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        font: 600 0.78rem var(--sans);
-        color: #f5f5f7;
-        white-space: nowrap;
-      }
-      .rec-time {
-        font-family: var(--mono);
-        font-variant-numeric: tabular-nums;
-      }
-      .rec-stop {
-        width: 12px;
-        height: 12px;
-        border-radius: 3px;
-        background: var(--accent);
-      }
-      .edit-photo {
-        position: absolute;
-        left: 22px;
-        top: 22px;
-        right: 22px;
-        bottom: 52px;
-        border-radius: 8px;
-        overflow: hidden;
-        background: linear-gradient(135deg, #3a2f5e 0%, #1f3b57 55%, #20544e 100%);
-      }
-      .ph-bar {
-        position: absolute;
-        height: 9px;
-        border-radius: 5px;
-        background: rgba(255, 255, 255, 0.28);
-      }
-      .edit-anno {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-      }
-      .edit-actions {
-        position: absolute;
-        bottom: 12px;
-        left: 50%;
-        transform: translateX(-50%);
-        display: inline-flex;
-        align-items: stretch;
-        border-radius: 8px;
-        overflow: hidden;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-      }
-      .edit-save {
-        padding: 6px 14px;
-        background: var(--rec-green);
-        color: #fff;
-        font: 600 0.78rem var(--sans);
-      }
-      .edit-caret {
-        display: inline-flex;
-        align-items: center;
-        padding: 0 8px;
-        background: color-mix(in srgb, var(--rec-green) 82%, #000);
-        color: #fff;
-        font-size: 0.7rem;
-      }
-
-      /* ── Sections ── */
-      section {
-        padding: var(--space) 0;
-        border-top: 1px solid var(--border);
-      }
-      .section-label {
-        font-size: 0.72rem;
-        font-weight: 700;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--accent);
-        margin: 0 0 0.6rem;
-      }
-      h2 {
-        font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.2rem);
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        margin: 0 0 2rem;
-        text-wrap: balance;
-      }
-
-      /* ── Tabs ── */
-      .tabs-bar {
-        display: flex;
-        gap: 0.25rem;
-        padding: 0.25rem;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        margin-bottom: 1.2rem;
-        width: fit-content;
-      }
-      .tab-btn {
-        padding: 0.55rem 1.2rem;
-        border-radius: 7px;
-        border: none;
-        background: none;
-        font-family: var(--sans);
-        font-size: 0.88rem;
-        font-weight: 600;
-        color: var(--text-secondary);
-        cursor: pointer;
-        transition:
-          background 0.15s var(--ease),
-          color 0.15s var(--ease);
-        min-height: 40px;
-      }
-      .tab-btn:hover {
-        color: var(--text);
-        background: var(--accent-subtle);
-      }
-      .tab-btn[aria-selected='true'] {
-        background: var(--accent);
-        color: #fff;
-      }
-      .tab-btn:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 2px;
-      }
-      .tab-panel {
-        display: none;
-      }
-      .tab-panel.active {
-        display: block;
-      }
-
-      /* ── Feature cards ── */
-      .feat-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 1rem;
-      }
-      .feat-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 1.4rem;
         transition:
           transform 0.2s var(--ease),
-          border-color 0.25s var(--ease),
-          box-shadow 0.25s var(--ease);
+          background 0.2s,
+          border-color 0.2s;
       }
-      .feat-card:hover {
-        transform: translateY(-3px);
-        border-color: var(--border-hover);
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+      .btn:hover {
+        transform: translateY(-2px);
+        border-color: var(--muted);
       }
-      .feat-card h3 {
-        margin: 0 0 0.3rem;
-        font-size: 1.05rem;
+      .btn.red {
+        background: var(--red);
+        border-color: var(--red);
+        color: #fff;
+        box-shadow: 0 10px 30px -10px rgb(233 79 64 / 60%);
+      }
+      .btn.red:hover {
+        background: #f05a4b;
+      }
+      .plat {
+        margin-top: 1.1rem;
+        font: 0.78rem var(--mono);
+        color: var(--muted);
+      }
+      /* screen demo */
+      .screen {
+        position: relative;
+        max-width: 1040px;
+        margin: 3.5rem auto 0;
+        aspect-ratio: 16/9.4;
+        border: 1px solid var(--line);
+        border-radius: 1rem 1rem 0 0;
+        overflow: hidden;
+        background: linear-gradient(135deg, #2b3a67, #5b3a6b 45%, #b85c4b);
+        box-shadow: 0 -20px 80px -30px rgb(233 79 64 / 35%);
+      }
+      .menubar {
+        position: absolute;
+        inset: 0 0 auto;
+        z-index: 4;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        height: 1.7rem;
+        padding: 0 0.8rem;
+        background: rgb(20 20 22 / 55%);
+        backdrop-filter: blur(8px);
+        color: #fff;
+        font: 600 0.7rem var(--sans);
+      }
+      .menubar .tray {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      .menubar img {
+        width: 0.95rem;
+        height: 0.95rem;
+      }
+      .win {
+        position: absolute;
+        left: 8%;
+        top: 13%;
+        width: 62%;
+        height: 70%;
+        border-radius: 0.6rem;
+        background: #f8f8f6;
+        box-shadow: 0 30px 60px -20px rgb(0 0 0 / 50%);
+        overflow: hidden;
+        color: #151517;
+        text-align: left;
+      }
+      .win-bar {
+        display: flex;
+        gap: 0.35rem;
+        padding: 0.55rem 0.7rem;
+        background: #ececea;
+      }
+      .win-bar i {
+        width: 0.6rem;
+        height: 0.6rem;
+        border-radius: 50%;
+        background: #d0d0cc;
+      }
+      .win-body {
+        padding: 1rem 1.2rem;
+        display: grid;
+        gap: 0.6rem;
+      }
+      .win-body .h {
+        width: 45%;
+        height: 0.9rem;
+        border-radius: 0.25rem;
+        background: #151517;
+      }
+      .win-body .l {
+        height: 0.5rem;
+        border-radius: 0.25rem;
+        background: #d8d8d4;
+      }
+      .win-body .err {
         display: flex;
         align-items: center;
         gap: 0.5rem;
+        padding: 0.6rem 0.7rem;
+        border: 1px solid #f1b0a8;
+        border-radius: 0.4rem;
+        background: #fff1ef;
+        color: #b3261e;
+        font: 600 0.72rem var(--mono);
       }
-      .feat-card h3 span {
-        font-size: 1.2rem;
+      .win-body .btns {
+        display: flex;
+        gap: 0.5rem;
       }
-      .feat-desc {
-        color: var(--text-secondary);
-        font-size: 0.88rem;
-        margin: 0;
-        text-wrap: pretty;
+      .win-body .btns span {
+        width: 5rem;
+        height: 1.5rem;
+        border-radius: 0.35rem;
+        background: #151517;
       }
-
-      /* ── Privacy banner ── */
-      .privacy-banner {
+      .win-body .btns span + span {
+        background: #d8d8d4;
+      }
+      .side {
+        position: absolute;
+        right: 6%;
+        top: 18%;
+        width: 22%;
+        height: 46%;
+        border-radius: 0.6rem;
+        background: rgb(255 255 255 / 14%);
+        backdrop-filter: blur(6px);
+        border: 1px solid rgb(255 255 255 / 18%);
+      }
+      .dim {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        background: rgb(0 0 0 / 50%);
+        opacity: 0;
+        transition: opacity 0.4s;
+      }
+      .sel {
+        position: absolute;
+        z-index: 3;
+        left: 9.4%;
+        top: 27.5%;
+        width: 59.8%;
+        height: 16%;
+        box-shadow: 0 0 0 9999px rgb(0 0 0 / 50%);
+        outline: 1.5px dashed #fff;
+        outline-offset: 0;
+        opacity: 0;
+        transform-origin: top left;
+      }
+      .sel .size {
+        position: absolute;
+        left: 0;
+        top: -1.6rem;
+        padding: 0.1rem 0.45rem;
+        border-radius: 0.3rem;
+        background: #151517;
+        color: #fff;
+        font: 0.65rem var(--mono);
+      }
+      .sel .h {
+        position: absolute;
+        width: 0.55rem;
+        height: 0.55rem;
+        border: 1.5px solid #fff;
+        background: var(--red);
+        border-radius: 2px;
+      }
+      .sel .h1 {
+        left: -0.3rem;
+        top: -0.3rem;
+      }
+      .sel .h2 {
+        right: -0.3rem;
+        top: -0.3rem;
+      }
+      .sel .h3 {
+        left: -0.3rem;
+        bottom: -0.3rem;
+      }
+      .sel .h4 {
+        right: -0.3rem;
+        bottom: -0.3rem;
+      }
+      .sel svg.ann {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .ann path,
+      .ann rect,
+      .ann ellipse {
+        vector-effect: non-scaling-stroke;
+        fill: none;
+        stroke: var(--red);
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 100;
+        stroke-dashoffset: 100;
+      }
+      .tools {
+        position: absolute;
+        z-index: 5;
+        left: 50%;
+        bottom: 6%;
         display: flex;
         align-items: center;
-        gap: 1rem;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 1.2rem 1.5rem;
-        margin-top: 1.2rem;
+        gap: 0.25rem;
+        padding: 0.35rem;
+        border-radius: 0.7rem;
+        background: #1c1c1f;
+        border: 1px solid #333;
+        box-shadow: 0 14px 30px -10px rgb(0 0 0 / 60%);
+        color: #e4e4e8;
+        transform: translate(-50%, 140%);
+        opacity: 0;
+        transition:
+          transform 0.5s var(--ease),
+          opacity 0.4s;
       }
-      .privacy-icon {
-        flex: 0 0 auto;
-        width: 40px;
-        height: 40px;
-        border-radius: 10px;
-        background: var(--accent-subtle);
+      .tools i {
         display: grid;
         place-items: center;
-        font-size: 1.3rem;
+        width: 1.9rem;
+        height: 1.9rem;
+        border-radius: 0.45rem;
       }
-      .privacy-banner p {
-        margin: 0;
-        color: var(--text-secondary);
-        font-size: 0.88rem;
-      }
-      .privacy-banner strong {
-        color: var(--text);
-      }
-
-      /* ── Keyboard shortcuts ── */
-      .shortcuts-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 0.8rem;
-      }
-      .shortcut-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 1.2rem;
-        display: flex;
-        flex-direction: column;
-        gap: 0.7rem;
-        transition:
-          transform 0.2s var(--ease),
-          border-color 0.25s var(--ease),
-          box-shadow 0.25s var(--ease);
-        cursor: default;
-      }
-      .shortcut-card:hover {
-        transform: translateY(-2px);
-        border-color: var(--border-hover);
-        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
-      }
-      .shortcut-card:hover .kbd {
-        transform: translateY(1px);
-        box-shadow: 0 1px 0 var(--border);
-      }
-      .shortcut-keys {
-        display: flex;
-        gap: 0.3rem;
-      }
-      .kbd {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 2rem;
-        height: 2rem;
-        padding: 0 0.5rem;
-        border-radius: var(--radius-sm);
-        background: var(--surface-raised);
-        border: 1px solid var(--border);
-        box-shadow: 0 2px 0 var(--border);
-        font-family: var(--sans);
-        font-size: 0.82rem;
-        font-weight: 600;
-        color: var(--text);
-        transition:
-          transform 0.15s var(--ease),
-          box-shadow 0.15s var(--ease);
-      }
-      .shortcut-info strong {
-        display: block;
-        font-size: 0.92rem;
-        margin-bottom: 0.1rem;
-      }
-      .shortcut-info p {
-        margin: 0;
-        color: var(--text-secondary);
-        font-size: 0.82rem;
-      }
-
-      /* ── Install section ── */
-      .install-note {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-left: 3px solid var(--accent);
-        border-radius: var(--radius);
-        padding: 1.4rem 1.6rem;
-      }
-      .install-note p {
-        margin: 0 0 0.8rem;
-        color: var(--text-secondary);
-        font-size: 0.92rem;
-      }
-      .install-note p:last-child {
-        margin-bottom: 0;
-      }
-      .install-note em {
-        color: var(--text);
-      }
-
-      .code-block {
-        position: relative;
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        overflow: hidden;
-        margin: 1rem 0;
-      }
-      .code-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0.5rem 0.9rem;
-        background: var(--surface);
-        border-bottom: 1px solid var(--border);
-        font-size: 0.76rem;
-        color: var(--text-secondary);
-      }
-      .code-label {
-        font-family: var(--mono);
-        font-weight: 500;
-      }
-      .copy-btn {
-        padding: 0.3rem 0.7rem;
-        border-radius: 6px;
-        border: 1px solid var(--border);
-        background: var(--surface-raised);
-        font-family: var(--sans);
-        font-size: 0.75rem;
-        font-weight: 600;
-        color: var(--text-secondary);
-        cursor: pointer;
-        transition:
-          background 0.15s var(--ease),
-          color 0.15s var(--ease),
-          border-color 0.15s var(--ease);
-        min-height: 30px;
-      }
-      .copy-btn:hover {
-        border-color: var(--border-hover);
-        color: var(--text);
-      }
-      .copy-btn:active {
-        transform: scale(0.96);
-      }
-      .copy-btn.copied {
-        border-color: var(--rec-green);
-        color: var(--rec-green);
-      }
-      .code-block pre {
-        background: var(--terminal-bg);
-        margin: 0;
-        padding: 1rem 1.1rem;
-        font-family: var(--mono);
-        font-size: 0.84rem;
-        line-height: 1.7;
-        color: var(--text);
-        overflow-x: auto;
-        border: none;
-        border-radius: 0;
-      }
-
-      .alt-method {
-        margin-top: 1rem;
-        padding: 1rem 1.2rem;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        font-size: 0.88rem;
-        color: var(--text-secondary);
-      }
-      .alt-method strong {
-        color: var(--text);
-      }
-      .platform-note {
-        margin-top: 1rem;
-        font-size: 0.85rem;
-        color: var(--text-secondary);
-      }
-      .platform-note strong {
-        color: var(--text);
-      }
-
-      /* ── Theme toggle ── */
-      .theme-toggle {
-        position: fixed;
-        top: 1rem;
-        right: 1rem;
-        z-index: 50;
-        width: 2.4rem;
-        height: 2.4rem;
-        border-radius: 50%;
-        border: 1px solid var(--border);
-        background: color-mix(in srgb, var(--surface) 85%, transparent);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        cursor: pointer;
-        display: grid;
-        place-items: center;
-        font-size: 1.15rem;
-        line-height: 1;
-        padding: 0;
-        color: var(--text);
-        font-family: var(--sans);
-        transition:
-          transform 0.2s var(--ease),
-          border-color 0.2s var(--ease),
-          box-shadow 0.2s var(--ease);
-      }
-      .theme-toggle:hover {
-        transform: translateY(-2px);
-        border-color: var(--accent);
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-      }
-      .theme-toggle:active {
-        transform: scale(0.95);
-      }
-      .theme-toggle:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 2px;
-      }
-
-      /* ── Terminal / code blocks stay dark in light mode ── */
-      @media (prefers-color-scheme: light) {
-        .code-block pre {
-          color: #e0dede;
-        }
-        .capture-demo .demo-bar {
-          background: #1a1a1e;
-          border-bottom-color: #2c2c32;
-        }
-        .capture-demo .demo-title {
-          color: #8e8e93;
-        }
-        .demo-canvas .demo-toolbar {
-          background: color-mix(in srgb, #1a1a1e 92%, transparent);
-          border-color: #2c2c32;
-        }
-        .demo-canvas .tool-btn {
-          color: #8e8e93;
-        }
-        .demo-canvas .tool-btn.active {
-          color: #fff;
-        }
-        .demo-canvas .tool-sep {
-          background: #2c2c32;
-        }
-        .demo-canvas .demo-toast {
-          background: #1a1a1e;
-          border-color: #2c2c32;
-          color: #30d158;
-        }
-      }
-      :root[data-theme='light'] .code-block pre {
-        color: #e0dede;
-      }
-      :root[data-theme='light'] .capture-demo .demo-bar {
-        background: #1a1a1e;
-        border-bottom-color: #2c2c32;
-      }
-      :root[data-theme='light'] .capture-demo .demo-title {
-        color: #8e8e93;
-      }
-      :root[data-theme='light'] .demo-canvas .demo-toolbar {
-        background: color-mix(in srgb, #1a1a1e 92%, transparent);
-        border-color: #2c2c32;
-      }
-      :root[data-theme='light'] .demo-canvas .tool-btn {
-        color: #8e8e93;
-      }
-      :root[data-theme='light'] .demo-canvas .tool-btn.active {
+      .tools i.on {
+        background: var(--red);
         color: #fff;
       }
-      :root[data-theme='light'] .demo-canvas .tool-sep {
-        background: #2c2c32;
+      .tools .ic {
+        width: 0.95rem;
+        height: 0.95rem;
       }
-      :root[data-theme='light'] .demo-canvas .demo-toast {
-        background: #1a1a1e;
-        border-color: #2c2c32;
-        color: #30d158;
+      .tools .sw {
+        width: 0.85rem;
+        height: 0.85rem;
+        margin: 0 0.15rem;
+        border-radius: 50%;
+        background: var(--c);
+        box-shadow:
+          0 0 0 2px #1c1c1f,
+          0 0 0 3px var(--ring, transparent);
       }
-
-      /* ── Scroll reveal ── */
+      .tools .sep {
+        width: 1px;
+        height: 1.3rem;
+        margin: 0 0.2rem;
+        background: #3a3a40;
+      }
+      .tools .act {
+        padding: 0.35rem 0.7rem;
+        border-radius: 0.45rem;
+        background: #2e2e33;
+        font: 600 0.7rem var(--sans);
+      }
+      .tools .act.primary {
+        background: var(--red);
+        color: #fff;
+      }
+      .toast {
+        position: absolute;
+        z-index: 6;
+        left: 50%;
+        top: 12%;
+        padding: 0.5rem 0.9rem;
+        border-radius: 0.6rem;
+        background: #1c1c1f;
+        border: 1px solid #333;
+        color: #fff;
+        font: 600 0.78rem var(--sans);
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        transform: translate(-50%, -30px);
+        opacity: 0;
+        transition:
+          transform 0.4s var(--ease),
+          opacity 0.3s;
+      }
+      .toast .ic {
+        color: var(--green);
+      }
+      .recpill {
+        position: absolute;
+        z-index: 6;
+        right: 4%;
+        top: 10%;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.4rem 0.7rem;
+        border-radius: 999px;
+        background: #1c1c1f;
+        border: 1px solid #333;
+        color: #fff;
+        font: 600 0.72rem var(--mono);
+        opacity: 0;
+        transform: scale(0.9);
+        transition:
+          opacity 0.3s,
+          transform 0.3s var(--ease);
+      }
+      .recpill i {
+        width: 0.6rem;
+        height: 0.6rem;
+        border-radius: 50%;
+        background: var(--red);
+        animation: pulse 1s infinite;
+      }
+      .recpill b {
+        padding: 0.1rem 0.45rem;
+        border-radius: 0.35rem;
+        background: var(--red);
+      }
+      @keyframes pulse {
+        50% {
+          opacity: 0.3;
+        }
+      }
+      .cursor {
+        position: absolute;
+        z-index: 7;
+        left: 9.4%;
+        top: 27.5%;
+        width: 1.1rem;
+        height: 1.1rem;
+        transition:
+          left 0.9s var(--ease),
+          top 0.9s var(--ease),
+          opacity 0.3s;
+      }
+      .cursor::before,
+      .cursor::after {
+        content: "";
+        position: absolute;
+        background: #fff;
+        box-shadow: 0 0 0 1px rgb(0 0 0 / 50%);
+      }
+      .cursor::before {
+        left: 50%;
+        top: 0;
+        width: 1.5px;
+        height: 100%;
+        transform: translateX(-50%);
+      }
+      .cursor::after {
+        top: 50%;
+        left: 0;
+        height: 1.5px;
+        width: 100%;
+        transform: translateY(-50%);
+      }
+      /* states driven by data-step on .screen */
+      .screen[data-step="1"] .sel,
+      .screen[data-step="2"] .sel,
+      .screen[data-step="3"] .sel {
+        opacity: 1;
+        animation: draw 0.9s var(--ease) both;
+      }
+      .screen[data-step="2"] .sel,
+      .screen[data-step="3"] .sel {
+        animation: none;
+      }
+      @keyframes draw {
+        from {
+          clip-path: inset(0 100% 100% 0);
+        }
+        to {
+          clip-path: inset(-2rem -1rem -1rem -1rem);
+        }
+      }
+      .screen[data-step="2"] .tools,
+      .screen[data-step="3"] .tools {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      .screen[data-step="2"] .ann *,
+      .screen[data-step="3"] .ann * {
+        animation: stroke 1s var(--ease) forwards;
+      }
+      .screen[data-step="2"] .ann path {
+        animation-delay: 0.6s;
+      }
+      @keyframes stroke {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      .screen[data-step="3"] .toast {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      .screen[data-step="4"] .recpill {
+        opacity: 1;
+        transform: scale(1);
+      }
+      .screen[data-step="4"] .cursor {
+        left: 70% !important;
+        top: 60% !important;
+      }
+      .screen[data-step="0"] .cursor {
+        left: 9.4%;
+        top: 27.5%;
+      }
+      .screen[data-step="1"] .cursor {
+        left: 69%;
+        top: 43.5%;
+      }
+      .screen[data-step="2"] .cursor,
+      .screen[data-step="3"] .cursor {
+        opacity: 0;
+      }
+      /* sections */
+      section {
+        padding: var(--space) 0 0;
+      }
+      .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0 0 0.8rem;
+        font: 600 0.78rem var(--mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--red);
+      }
+      .kicker::before {
+        content: "";
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      h2 {
+        max-width: 20ch;
+        margin: 0 0 1rem;
+        font: 800 clamp(2rem, 1.2rem + 2.8vw, 3.4rem)/1.02 var(--sans);
+        letter-spacing: -0.045em;
+      }
+      h2 span {
+        color: var(--muted);
+      }
+      .sub {
+        max-width: 40rem;
+        margin: 0 0 2.6rem;
+        color: var(--muted);
+        font-size: 1.08rem;
+      }
+      h3 {
+        margin: 0 0 0.4rem;
+        font: 700 1.1rem/1.25 var(--sans);
+        letter-spacing: -0.02em;
+      }
+      /* modes */
+      .modes {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+      }
+      .mode {
+        position: relative;
+        padding: 1.4rem;
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+        background: var(--panel);
+        transition:
+          border-color 0.25s,
+          transform 0.25s var(--ease);
+      }
+      .mode:hover {
+        border-color: var(--red);
+        transform: translateY(-3px);
+      }
+      .mode .key {
+        position: absolute;
+        right: 1rem;
+        top: 1rem;
+        display: flex;
+        gap: 0.2rem;
+      }
+      kbd {
+        display: inline-grid;
+        place-items: center;
+        min-width: 1.6rem;
+        height: 1.6rem;
+        padding: 0 0.35rem;
+        border: 1px solid var(--line);
+        border-bottom-width: 2px;
+        border-radius: 0.35rem;
+        background: var(--panel2);
+        font: 600 0.72rem var(--mono);
+        color: var(--ink);
+      }
+      .mode .glyph {
+        display: grid;
+        place-items: center;
+        width: 2.6rem;
+        height: 2.6rem;
+        margin-bottom: 1.2rem;
+        border-radius: 0.7rem;
+        background: var(--red-soft);
+        color: var(--red);
+      }
+      .mode p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.94rem;
+      }
+      .mode ul {
+        margin: 0.9rem 0 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 0.3rem;
+        font-size: 0.86rem;
+      }
+      .mode li::before {
+        content: "+ ";
+        color: var(--red);
+        font-family: var(--mono);
+      }
+      @media (max-width: 1000px) {
+        .modes {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 600px) {
+        .modes {
+          grid-template-columns: 1fr;
+        }
+      }
+      /* numbers */
+      .numbers {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 1rem;
+      }
+      .num-card {
+        padding: 1.8rem;
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+        background: var(--panel);
+      }
+      .bars {
+        display: grid;
+        gap: 0.7rem;
+        margin-top: 1.4rem;
+      }
+      .bars div {
+        display: grid;
+        grid-template-columns: 5.5rem 1fr 4.5rem;
+        align-items: center;
+        gap: 0.8rem;
+        font: 0.8rem var(--mono);
+      }
+      .bars span.track {
+        height: 0.9rem;
+        border-radius: 0.3rem;
+        background: var(--panel2);
+        overflow: hidden;
+      }
+      .bars span.track i {
+        display: block;
+        height: 100%;
+        width: var(--w);
+        border-radius: 0.3rem;
+        background: var(--c, var(--red));
+        transform-origin: left;
+        animation: grow 1.2s var(--ease) both;
+      }
+      .reveal:not(.visible) .bars i {
+        animation: none;
+        transform: scaleX(0);
+      }
+      @keyframes grow {
+        from {
+          transform: scaleX(0);
+        }
+      }
+      .bars b {
+        text-align: right;
+      }
+      .big {
+        font: 800 clamp(3.2rem, 2rem + 4vw, 5.5rem)/1 var(--sans);
+        letter-spacing: -0.06em;
+        color: var(--red);
+      }
+      .num-card p {
+        margin: 0.3rem 0 0;
+        color: var(--muted);
+      }
+      @media (max-width: 800px) {
+        .numbers {
+          grid-template-columns: 1fr;
+        }
+      }
+      /* mcp */
+      .mcp {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 2rem;
+        align-items: start;
+      }
+      .tool-list {
+        display: grid;
+        gap: 0.5rem;
+      }
+      .tool-list div {
+        display: grid;
+        grid-template-columns: 12rem 1fr;
+        gap: 1rem;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: 0.7rem;
+        background: var(--panel);
+        font-size: 0.9rem;
+      }
+      .tool-list code {
+        color: var(--red);
+        font-size: 0.8rem;
+      }
+      .tool-list .grp {
+        display: block;
+        margin: 1rem 0 0.2rem;
+        padding: 0;
+        border: 0;
+        background: none;
+        font: 600 0.72rem var(--mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .term {
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+        background: #0b0b0c;
+        color: #e8e8ec;
+        overflow: hidden;
+      }
+      .term-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.6rem 0.8rem;
+        border-bottom: 1px solid #26262b;
+        font: 0.74rem var(--mono);
+        color: #8a8a93;
+      }
+      .term-bar i {
+        width: 0.65rem;
+        height: 0.65rem;
+        border-radius: 50%;
+        background: #2e2e33;
+      }
+      .term-bar .copy {
+        margin-left: auto;
+      }
+      .term pre {
+        margin: 0;
+        padding: 1.1rem 1.2rem;
+        overflow-x: auto;
+        font: 0.8rem/1.75 var(--mono);
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+      .c-c {
+        color: #6f6f78;
+      }
+      .c-r {
+        color: #ff8a7e;
+      }
+      .c-g {
+        color: #8ce99a;
+      }
+      .copy {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.35rem 0.65rem;
+        border: 1px solid #333;
+        border-radius: 0.45rem;
+        background: #1c1c1f;
+        color: #e8e8ec;
+        font: 600 0.72rem var(--mono);
+        cursor: pointer;
+      }
+      .copy:hover {
+        border-color: var(--red);
+      }
+      .copy.done {
+        border-color: var(--green);
+        color: var(--green);
+      }
+      .guard {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.6rem;
+        margin-top: 1rem;
+      }
+      .guard div {
+        padding: 0.9rem;
+        border: 1px solid var(--line);
+        border-radius: 0.7rem;
+        background: var(--panel);
+        font-size: 0.84rem;
+        color: var(--muted);
+      }
+      .guard b {
+        display: block;
+        margin-bottom: 0.2rem;
+        color: var(--ink);
+        font-size: 0.9rem;
+      }
+      @media (max-width: 900px) {
+        .mcp {
+          grid-template-columns: 1fr;
+        }
+        .tool-list div {
+          grid-template-columns: 1fr;
+          gap: 0.2rem;
+        }
+        .guard {
+          grid-template-columns: 1fr;
+        }
+      }
+      /* local */
+      .local {
+        margin-top: var(--space);
+        padding: var(--space) 0;
+        border-block: 1px solid var(--line);
+        background:
+          radial-gradient(ellipse at 50% 0, var(--red-soft), transparent 60%),
+          var(--panel);
+      }
+      .local .wrap {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 2rem;
+        align-items: center;
+      }
+      .local h2 {
+        margin: 0;
+      }
+      .nolist {
+        display: grid;
+        gap: 0.7rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .nolist li {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        padding: 0.9rem 1.1rem;
+        border: 1px solid var(--line);
+        border-radius: 0.8rem;
+        background: var(--bg);
+        font-weight: 600;
+      }
+      .nolist s {
+        color: var(--muted);
+        text-decoration-color: var(--red);
+        text-decoration-thickness: 2px;
+      }
+      .nolist .ic {
+        color: var(--red);
+      }
+      @media (max-width: 800px) {
+        .local .wrap {
+          grid-template-columns: 1fr;
+        }
+      }
+      /* shortcuts */
+      .keys {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+        gap: 0.6rem;
+      }
+      .keys div {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.85rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: 0.7rem;
+        background: var(--panel);
+        font-size: 0.92rem;
+      }
+      .keys span {
+        display: flex;
+        gap: 0.2rem;
+      }
+      .note {
+        margin-top: 1rem;
+        font: 0.8rem var(--mono);
+        color: var(--muted);
+      }
+      /* install */
+      .install {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+      }
+      .os {
+        padding: 1.4rem;
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+        background: var(--panel);
+      }
+      .os .tag {
+        display: inline-block;
+        margin-bottom: 0.8rem;
+        padding: 0.1rem 0.5rem;
+        border-radius: 999px;
+        font: 600 0.68rem var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .os .tag.ok {
+        background: rgb(81 207 102 / 15%);
+        color: var(--green);
+      }
+      .os .tag.exp {
+        background: rgb(255 212 59 / 14%);
+        color: #e0b400;
+      }
+      .os p {
+        margin: 0 0 0.8rem;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+      .os code {
+        display: block;
+        padding: 0.5rem 0.7rem;
+        border-radius: 0.5rem;
+        background: var(--panel2);
+        font-size: 0.75rem;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+      .gate {
+        margin-top: 1rem;
+      }
+      @media (max-width: 900px) {
+        .install {
+          grid-template-columns: 1fr;
+        }
+      }
+      footer {
+        margin-top: var(--space);
+        padding: 2.4rem 0;
+        border-top: 1px solid var(--line);
+      }
+      footer .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 1rem;
+        font-size: 0.84rem;
+        color: var(--muted);
+      }
+      footer a {
+        color: var(--ink);
+      }
       .reveal {
         opacity: 0;
-        transform: translateY(20px);
+        transform: translateY(16px);
         transition:
-          opacity 0.5s var(--ease),
-          transform 0.5s var(--ease);
+          opacity 0.7s var(--ease),
+          transform 0.7s var(--ease);
       }
       .reveal.visible {
         opacity: 1;
-        transform: translateY(0);
+        transform: none;
       }
-
-      /* ── Footer ── */
-      footer {
-        text-align: center;
-        color: var(--text-secondary);
-        padding: 2.5rem 0;
-        border-top: 1px solid var(--border);
-        font-size: 0.85rem;
-      }
-      footer a {
-        color: var(--text);
-        text-decoration: none;
-        border-bottom: 1px solid var(--border);
-      }
-      footer a:hover {
-        border-color: var(--accent);
-      }
-      footer p {
-        margin: 0.3rem 0;
-      }
-
-      /* ── Responsive ── */
-      @media (max-width: 860px) {
-        .nav-label {
-          display: none;
-        }
-        .nav-btn {
-          padding: 0.5rem 0.6rem;
-        }
-        .hero-inner {
-          grid-template-columns: 1fr;
-          text-align: center;
-        }
-        .hero-text {
-          align-items: center;
-        }
-        .hero-text .tagline {
-          margin-left: auto;
-          margin-right: auto;
-        }
-        .hero-actions {
-          justify-content: center;
-        }
-        .hero-stack {
-          justify-content: center;
-        }
-        .feat-grid {
-          grid-template-columns: 1fr;
-        }
-        .shortcuts-grid {
-          grid-template-columns: 1fr;
-        }
-        .tabs-bar {
-          width: 100%;
-        }
-        .tab-btn {
-          flex: 1;
-          text-align: center;
-        }
-        .privacy-banner {
-          flex-direction: column;
-          text-align: center;
-        }
-      }
-
-      @media (max-width: 540px) {
-        .shortcuts-grid {
-          grid-template-columns: 1fr;
-        }
-      }
-
       @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
         *::after {
-          animation-duration: 0s !important;
-          transition-duration: 0s !important;
-        }
-        html {
-          scroll-behavior: auto;
+          animation: none !important;
+          transition: none !important;
         }
         .reveal {
           opacity: 1;
           transform: none;
         }
-        .demo-shape {
-          opacity: 1 !important;
+        .ann * {
+          stroke-dashoffset: 0 !important;
+        }
+        html {
+          scroll-behavior: auto;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .tools .sw,
+        .tools .sep,
+        .tools i:nth-child(4),
+        .tools i:nth-child(5) {
+          display: none;
+        }
+        .sel .size {
+          display: none;
+        }
+        .menubar span:nth-child(n + 3):not(.tray) {
+          display: none;
+        }
+      }
+
+      .ann.arrow {
+        position: absolute;
+        z-index: 3;
+        left: 52%;
+        top: 41%;
+        width: 16%;
+        height: 22%;
+        overflow: visible;
+      }
+      .screen[data-step="2"] .ann.arrow path,
+      .screen[data-step="3"] .ann.arrow path {
+        animation: stroke 1s var(--ease) 0.6s forwards;
+      }
+      .ann.arrow path {
+        stroke-width: 3.5;
+      }
+
+      .sel .box {
+        position: absolute;
+        left: 1.5%;
+        top: 16%;
+        width: 97%;
+        height: 46%;
+        border: 3px solid var(--red);
+        border-radius: 4px;
+        clip-path: inset(0 100% 0 0);
+      }
+      .screen[data-step="2"] .sel .box,
+      .screen[data-step="3"] .sel .box {
+        animation: wipe 0.7s var(--ease) forwards;
+      }
+      @keyframes wipe {
+        to {
+          clip-path: inset(0 0 0 0);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sel .box {
+          clip-path: none;
         }
       }
     </style>
   </head>
   <body>
-    <!-- Theme toggle -->
-    <button
-      class="theme-toggle"
-      id="themeToggle"
-      aria-label="Switch to light mode"
-      title="Toggle theme"
-    ></button>
-
-    <!-- Portfolio nav -->
-    <nav class="nav-home" id="navHome" hidden aria-label="Back to portfolio">
-      <a class="nav-btn" id="navBack" href="https://karantrehan3.github.io/" rel="noopener" aria-label="Back"
-        >&#8592; <span class="nav-label">Back</span></a
-      >
-      <a class="nav-btn" href="https://karantrehan3.github.io/" rel="noopener" aria-label="Home"
-        >&#8962; <span class="nav-label">Home</span></a
-      >
-    </nav>
-
-    <!-- Hero -->
-    <header class="hero">
+    <header class="bar">
       <div class="wrap">
-        <div class="hero-inner">
-          <div class="hero-text">
-            <img class="hero-logo" src="build/icon.png" alt="Snap It app icon" width="80" height="80" />
-            <h1>Snap It</h1>
-            <p class="tagline">
-              Screenshot, record video &amp; GIFs, and edit existing images — all annotated with the same
-              tools, straight from the menu bar. Everything stays on your machine.
-            </p>
-            <div class="hero-actions">
-              <a class="btn btn-primary" href="https://github.com/karantrehan3/snapit/releases/latest"
-                >Download</a
-              >
-              <a class="btn btn-ghost" href="https://github.com/karantrehan3/snapit">View on GitHub</a>
-            </div>
-            <div class="hero-stack">
-              <span>Electron</span> <span>TypeScript</span> <span>React</span> <span>Konva</span>
-            </div>
-            <p class="hero-platforms">
-              <strong>macOS</strong> &middot; Windows &amp; Linux <span class="tag-exp">(experimental)</span>
-            </p>
-          </div>
-          <div class="hero-demo" aria-hidden="true">
-            <div class="capture-demo">
-              <div class="demo-bar">
-                <span class="demo-dot demo-dot--r"></span>
-                <span class="demo-dot demo-dot--y"></span>
-                <span class="demo-dot demo-dot--g"></span>
-                <span class="demo-title" id="demoTitle">Snap It &mdash; Screenshot</span>
-              </div>
-              <div class="demo-canvas">
-                <div class="demo-canvas-bg"></div>
-
-                <!-- Scene 1: Screenshot & annotate -->
-                <div class="demo-scene active" data-scene="shot">
-                  <svg class="demo-svg" viewBox="0 0 400 260" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                      <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-                        <path d="M0,0 L8,3 L0,6" fill="var(--accent)" />
-                      </marker>
-                    </defs>
-                    <rect
-                      class="demo-selection"
-                      x="8"
-                      y="8"
-                      width="384"
-                      height="244"
-                      rx="4"
-                      stroke="var(--accent)"
-                      stroke-width="1.5"
-                    />
-                    <rect
-                      class="demo-shape"
-                      id="demoRect"
-                      x="30"
-                      y="25"
-                      width="140"
-                      height="80"
-                      rx="4"
-                      stroke="var(--accent)"
-                      stroke-width="2.5"
-                    />
-                    <ellipse
-                      class="demo-shape"
-                      id="demoEllipse"
-                      cx="290"
-                      cy="60"
-                      rx="70"
-                      ry="42"
-                      stroke="var(--accent)"
-                      stroke-width="2.5"
-                    />
-                    <line
-                      class="demo-shape"
-                      id="demoArrow"
-                      x1="100"
-                      y1="145"
-                      x2="260"
-                      y2="190"
-                      stroke="var(--accent)"
-                      stroke-width="2.5"
-                      marker-end="url(#arrowhead)"
-                    />
-                    <path
-                      class="demo-shape"
-                      id="demoPen"
-                      d="M 40 200 Q 80 160 130 195 Q 180 230 230 185 Q 260 165 290 180"
-                      stroke="var(--accent)"
-                      stroke-width="2.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                  <div class="demo-toolbar">
-                    <button class="tool-btn" id="toolRect" aria-label="Rectangle tool" tabindex="-1">
-                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-                        <rect x="2" y="3" width="12" height="10" rx="1.5" />
-                      </svg>
-                    </button>
-                    <button class="tool-btn" id="toolEllipse" aria-label="Ellipse tool" tabindex="-1">
-                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-                        <ellipse cx="8" cy="8" rx="6" ry="5" />
-                      </svg>
-                    </button>
-                    <button class="tool-btn" id="toolArrow" aria-label="Arrow tool" tabindex="-1">
-                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-                        <line x1="3" y1="13" x2="13" y2="3" />
-                        <polyline points="7,3 13,3 13,9" />
-                      </svg>
-                    </button>
-                    <button class="tool-btn" id="toolPen" aria-label="Pen tool" tabindex="-1">
-                      <svg
-                        viewBox="0 0 16 16"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                      >
-                        <path d="M3 12 Q6 5 9 9 Q12 13 14 6" />
-                      </svg>
-                    </button>
-                    <div class="tool-sep"></div>
-                    <div class="tool-colors">
-                      <span class="color-swatch active" style="background: #ff453a"></span>
-                      <span class="color-swatch" style="background: #ff9f0a"></span>
-                      <span class="color-swatch" style="background: #30d158"></span>
-                      <span class="color-swatch" style="background: #5e5ce6"></span>
-                    </div>
-                  </div>
-                  <div class="demo-toast" data-toast>&#10003; Copied to clipboard</div>
-                </div>
-
-                <!-- Scene 2: Record video -->
-                <div class="demo-scene" data-scene="video">
-                  <div class="rec-region"></div>
-                  <div class="rec-badge"><span class="rec-dot"></span> REC</div>
-                  <div class="rec-pill">
-                    <span class="rec-dot"></span>
-                    <span class="rec-time" data-timer>00:00</span>
-                    <span class="rec-stop"></span>
-                  </div>
-                  <div class="demo-toast" data-toast>&#10003; Saved snapit&hellip;.mp4</div>
-                </div>
-
-                <!-- Scene 3: Silent recording (MP4 by default, GIF is a toggle) -->
-                <div class="demo-scene" data-scene="gif">
-                  <div class="rec-region"></div>
-                  <div class="rec-badge rec-badge--gif">MP4</div>
-                  <div class="gif-bar"><span class="rec-dot"></span> Silent &middot; 30 fps</div>
-                  <div class="demo-toast" data-toast>&#10003; Saved snapit&hellip;.mp4</div>
-                </div>
-
-                <!-- Scene 4: Edit an existing image -->
-                <div class="demo-scene" data-scene="edit">
-                  <div class="edit-photo">
-                    <span class="ph-bar" style="left: 16px; top: 16px; width: 120px"></span>
-                    <span class="ph-bar" style="left: 16px; top: 36px; width: 210px; opacity: 0.65"></span>
-                    <span class="ph-bar" style="left: 16px; top: 54px; width: 170px; opacity: 0.45"></span>
-                    <svg
-                      class="edit-anno"
-                      viewBox="0 0 360 150"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <defs>
-                        <marker id="ah2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-                          <path d="M0,0 L8,3 L0,6" fill="var(--accent)" />
-                        </marker>
-                      </defs>
-                      <rect
-                        class="demo-shape"
-                        id="editRect"
-                        x="158"
-                        y="52"
-                        width="150"
-                        height="74"
-                        rx="5"
-                        stroke="var(--accent)"
-                        stroke-width="2.5"
-                      />
-                      <line
-                        class="demo-shape"
-                        id="editArrow"
-                        x1="60"
-                        y1="28"
-                        x2="156"
-                        y2="72"
-                        stroke="var(--accent)"
-                        stroke-width="2.5"
-                        marker-end="url(#ah2)"
-                      />
-                    </svg>
-                  </div>
-                  <div class="edit-actions">
-                    <span class="edit-save">Save a copy</span>
-                    <span class="edit-caret">&#9662;</span>
-                  </div>
-                  <div class="demo-toast" data-toast>&#10003; Saved a copy</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <nav
+          class="nav-home"
+          id="navHome"
+          hidden
+          aria-label="Back to portfolio"
+        >
+          <a id="navBack" href="https://karantrehan3.github.io/" rel="noopener"
+            >&#8592; Back</a
+          ><a href="https://karantrehan3.github.io/" rel="noopener">Home</a>
+        </nav>
+        <a class="brand" href="#top"
+          ><img src="build/icon.png" alt="" width="30" height="30" />Snap It</a
+        >
+        <nav class="links" aria-label="Sections">
+          <a href="#modes">Modes</a><a href="#mcp">Claude Code</a
+          ><a href="#local">Privacy</a><a href="#keys">Shortcuts</a
+          ><a href="#install">Install</a>
+        </nav>
+        <a
+          class="icon-btn"
+          href="https://github.com/karantrehan3/snapit"
+          aria-label="Snap It on GitHub"
+          ><svg
+            class="ic"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"
+            />
+            <path d="M9 18c-4.51 2-5-2-7-2" /></svg
+        ></a>
+        <button
+          class="icon-btn"
+          id="themeToggle"
+          type="button"
+          aria-label="Switch theme"
+        >
+          <svg
+            class="ic when-light"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg
+          ><svg
+            class="ic when-dark"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" />
+            <path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" />
+            <path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" />
+            <path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" />
+            <path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+        </button>
       </div>
     </header>
 
-    <main>
-      <!-- Features -->
-      <section id="features" class="reveal">
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
         <div class="wrap">
-          <p class="section-label">Capabilities</p>
-          <h2>Capture, record, and edit — one keyboard away</h2>
-          <div class="tabs-bar" role="tablist" aria-label="Feature category">
-            <button
-              class="tab-btn"
-              role="tab"
-              aria-selected="true"
-              aria-controls="panel-screenshot"
-              id="tab-screenshot"
-            >
-              Screenshot
-            </button>
-            <button
-              class="tab-btn"
-              role="tab"
-              aria-selected="false"
-              aria-controls="panel-recording"
-              id="tab-recording"
-            >
-              Recording
-            </button>
-            <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-gif" id="tab-gif">
-              Silent recording
-            </button>
-            <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-edit" id="tab-edit">
-              Edit image
-            </button>
-            <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-mcp" id="tab-mcp">
-              Claude Code
-            </button>
-          </div>
-
-          <div
-            id="panel-screenshot"
-            class="tab-panel active"
-            role="tabpanel"
-            aria-labelledby="tab-screenshot"
+          <span class="pill"
+            ><b>New</b> Claude Code tools: screenshots and browser
+            sessions</span
           >
-            <div class="feat-grid">
-              <div class="feat-card">
-                <h3><span>&#9986;</span> Region capture</h3>
-                <p class="feat-desc">
-                  Freeze the entire screen, draw a selection box, and capture at native resolution. No window
-                  juggling.
-                </p>
-              </div>
-              <div class="feat-card">
-                <h3><span>&#9997;&#65039;</span> Annotation tools</h3>
-                <p class="feat-desc">
-                  Rectangle, ellipse, arrow, line, and freehand pen. Annotate directly on the frozen capture
-                  before saving.
-                </p>
-              </div>
-              <div class="feat-card">
-                <h3><span>&#127912;</span> Color presets</h3>
-                <p class="feat-desc">
-                  Quick-switch between color presets for your annotations. Visual clarity without digging
-                  through a color picker.
-                </p>
-              </div>
-              <div class="feat-card">
-                <h3><span>&#8634;</span> Undo &amp; redo</h3>
-                <p class="feat-desc">
-                  Full history stack so you can back out of any annotation. Iterate until the capture tells
-                  the story you need.
-                </p>
-              </div>
-            </div>
+          <h1 id="hero-title">
+            Capture it. Mark it up. <span class="bracket">Ship the bug.</span>
+          </h1>
+          <p class="lede">
+            A menu-bar app for QA: freeze the screen and annotate, record MP4 or
+            GIF with one key, and mark up images you already have. Everything
+            stays on your machine.
+          </p>
+          <div class="actions">
+            <a
+              class="btn red"
+              href="https://github.com/karantrehan3/snapit/releases/latest"
+              ><svg
+                class="ic"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" x2="12" y1="15" y2="3" />
+              </svg>
+              Download</a
+            >
+            <a class="btn" href="https://github.com/karantrehan3/snapit"
+              ><svg
+                class="ic"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"
+                />
+                <path d="M9 18c-4.51 2-5-2-7-2" />
+              </svg>
+              View source</a
+            >
           </div>
+          <p class="plat">
+            macOS &#183; Windows and Linux builds are experimental
+          </p>
 
-          <div id="panel-recording" class="tab-panel" role="tabpanel" aria-labelledby="tab-recording">
-            <div class="feat-grid">
-              <div class="feat-card">
-                <h3><span>&#9210;</span> One-key recording</h3>
-                <p class="feat-desc">
-                  Hit the hotkey, pick your region or go full screen, and start recording immediately. No
-                  setup dialogs.
-                </p>
-              </div>
-              <div class="feat-card">
-                <h3><span>&#127916;</span> 30 or 60 fps</h3>
-                <p class="feat-desc">
-                  Choose between smooth 60 fps for detailed walkthroughs or lighter 30 fps for quick captures
-                  and smaller files.
-                </p>
-              </div>
-              <div class="feat-card">
-                <h3><span>&#127908;</span> System &amp; mic audio</h3>
-                <p class="feat-desc">
-                  Capture system audio, microphone input, or both. Record exactly what you hear and say in one
-                  take.
-                </p>
-              </div>
-              <div class="feat-card">
-                <h3><span>&#128190;</span> Native MP4</h3>
-                <p class="feat-desc">
-                  Records directly to MP4 with no post-processing or conversion step. Files are ready to share
-                  the moment you stop.
-                </p>
-              </div>
-              <div class="feat-card">
-                <h3><span>&#127919;</span> Quality: High / Balanced / Small</h3>
-                <p class="feat-desc">
-                  One control sets resolution and encoder quality together, via WebCodecs at constant quality
-                  &mdash; a static screen costs almost nothing, a fast scroll gets what it needs.
-                </p>
-              </div>
-              <div class="feat-card">
-                <h3><span>&#128394;</span> Annotate while recording</h3>
-                <p class="feat-desc">
-                  Draw directly on screen mid-recording, in both video and silent modes &mdash; annotations
-                  are burnt into the capture as you go.
-                </p>
+          <div class="screen" id="demo" data-step="0" aria-hidden="true">
+            <div class="menubar">
+              <span>&#63743;</span><span>Finder</span><span>File</span
+              ><span>Edit</span
+              ><span class="tray"
+                ><img src="build/icon.png" alt="" /><span>Wed 09:41</span></span
+              >
+            </div>
+            <div class="win">
+              <div class="win-bar"><i></i><i></i><i></i></div>
+              <div class="win-body">
+                <span class="h"></span><span class="l" style="width: 90%"></span
+                ><span class="l" style="width: 70%"></span>
+                <div class="err">
+                  &#9888; TypeError: cannot read properties of undefined
+                  (reading 'total')
+                </div>
+                <span class="l" style="width: 80%"></span>
+                <div class="btns"><span></span><span></span></div>
               </div>
             </div>
-          </div>
-
-          <div id="panel-gif" class="tab-panel" role="tabpanel" aria-labelledby="tab-gif">
-            <div class="feat-grid">
-              <div class="feat-card">
-                <h3><span>&#128263;</span> Silent by default, MP4 or GIF</h3>
-                <p class="feat-desc">
-                  Same source/region picker as video, minus audio. Saves a silent MP4 by default &mdash; flip
-                  a toggle for an animated GIF instead.
-                </p>
-              </div>
-              <div class="feat-card">
-                <h3><span>&#128202;</span> MP4 is ~8&times; smaller than GIF</h3>
-                <p class="feat-desc">
-                  Measured on identical frames at the same resolution: H.264 managed 110&nbsp;KB where GIF
-                  took 661&nbsp;KB &mdash; and scored higher on quality.
-                </p>
-              </div>
-              <div class="feat-card">
-                <h3><span>&#9881;&#65039;</span> 15 / 30 / 60 fps</h3>
-                <p class="feat-desc">
-                  Pick a frame-rate preset or a custom value (5&ndash;60 fps). Frames are captured at the
-                  area's real on-screen resolution.
-                </p>
-              </div>
-              <div class="feat-card">
-                <h3><span>&#127919;</span> Quality: High / Balanced / Small</h3>
-                <p class="feat-desc">
-                  The same three-way control as video &mdash; and it matters even more here: one 2.4s capture
-                  ranges from 2022&nbsp;KB down to 314&nbsp;KB across the presets.
-                </p>
-              </div>
+            <div class="side"></div>
+            <div class="sel">
+              <span class="size">842 &#215; 516</span><i class="h h1"></i
+              ><i class="h h2"></i><i class="h h3"></i><i class="h h4"></i>
+              <span class="box"></span>
             </div>
-          </div>
-
-          <div id="panel-edit" class="tab-panel" role="tabpanel" aria-labelledby="tab-edit">
-            <div class="feat-grid">
-              <div class="feat-card">
-                <h3><span>&#128194;</span> Open With &rarr; Snap It</h3>
-                <p class="feat-desc">
-                  Right-click any PNG, JPG or WebP in Finder and open it in Snap It &mdash; or use the tray's
-                  &ldquo;Open image&hellip;&rdquo; picker.
-                </p>
-              </div>
-              <div class="feat-card">
-                <h3><span>&#9997;&#65039;</span> Same annotation tools</h3>
-                <p class="feat-desc">
-                  The whole image becomes the canvas, edited with the exact rectangle, ellipse, arrow, pen and
-                  color tools you use on screenshots.
-                </p>
-              </div>
-              <div class="feat-card">
-                <h3><span>&#128190;</span> Save a copy or overwrite</h3>
-                <p class="feat-desc">
-                  Export a fresh copy by default, or overwrite the original after a confirmation &mdash; at
-                  native resolution, preserving the format.
-                </p>
-              </div>
-              <div class="feat-card">
-                <h3><span>&#128273;</span> Never the default handler</h3>
-                <p class="feat-desc">
-                  Snap It registers only as an <em>editor</em>, so it shows up in &ldquo;Open With&rdquo;
-                  without ever hijacking Preview or Photos.
-                </p>
-              </div>
+            <svg class="ann arrow" viewBox="0 0 100 100" aria-hidden="true">
+              <path
+                d="M92 92 C 70 80, 45 60, 18 22 M18 22 L19 40 M18 22 L34 30"
+                pathLength="100"
+              />
+            </svg>
+            <div class="tools">
+              <i class="on"
+                ><svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="4" y="5" width="16" height="14" rx="1" /></svg></i
+              ><i
+                ><svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <ellipse cx="12" cy="12" rx="9" ry="7" /></svg></i
+              ><i
+                ><svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 19 19 5" />
+                  <path d="M9 5h10v10" /></svg></i
+              ><i
+                ><svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 19 19 5" /></svg></i
+              ><i
+                ><svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 20h9" />
+                  <path
+                    d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"
+                  /></svg></i
+              ><span class="sep"></span>
+              <span class="sw" style="--c: #e94f40; --ring: #fff"></span
+              ><span class="sw" style="--c: #ffd43b"></span
+              ><span class="sw" style="--c: #51cf66"></span
+              ><span class="sw" style="--c: #4dabf7"></span
+              ><span class="sep"></span> <span class="act">Save</span
+              ><span class="act primary">Copy</span>
             </div>
-          </div>
-
-          <div id="panel-mcp" class="tab-panel" role="tabpanel" aria-labelledby="tab-mcp">
-            <div class="feat-grid">
-              <div class="feat-card">
-                <h3><span>&#129302;</span> Ask Claude for a screenshot</h3>
-                <p class="feat-desc">
-                  <code>capture_screen</code> and <code>capture_region</code> run silently and hand back a
-                  saved path &mdash; no overlay, no clicking through a picker.
-                </p>
-              </div>
-              <div class="feat-card">
-                <h3><span>&#128070;</span> Human-in-the-loop, too</h3>
-                <p class="feat-desc">
-                  <code>pick_region</code> opens the real capture overlay and waits for you to select and
-                  annotate &mdash; for when it's easier to point than to describe.
-                </p>
-              </div>
-              <div class="feat-card">
-                <h3><span>&#128274;</span> Local-only, token-gated</h3>
-                <p class="feat-desc">
-                  The server binds to 127.0.0.1 only. Every request needs a bearer token, and Host/Origin
-                  checks block DNS-rebinding attempts from a stray browser tab.
-                </p>
-              </div>
-              <div class="feat-card">
-                <h3><span>&#9889;</span> One command to connect</h3>
-                <p class="feat-desc">
-                  Tray &rarr; <strong>Claude Code (MCP)</strong> &rarr; <strong>Copy setup command</strong>,
-                  paste it into a terminal, and the tools are ready on Claude Code's next session.
-                </p>
-              </div>
+            <div class="toast">
+              <svg
+                class="ic"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+              Copied to clipboard
             </div>
-            <div class="code-block" style="margin-top: 1rem">
-              <div class="code-header">
-                <span class="code-label">Terminal</span>
-                <button class="copy-btn" aria-label="Copy claude mcp add command to clipboard">Copy</button>
-              </div>
-              <pre><code id="mcpCmd">claude mcp add --transport http snapit http://127.0.0.1:47317/mcp --header "Authorization: Bearer &lt;token-from-tray&gt;"</code></pre>
+            <div class="recpill">
+              <i></i>REC <span id="recSec">00:00</span><b>MP4 &#183; 30 fps</b>
             </div>
-            <p style="margin-top: 0.8rem; color: var(--text-secondary); font-size: 0.85rem">
-              Get the real command, with your own token already filled in, from the tray menu &mdash; the
-              token is generated once per install and never leaves your machine.
-            </p>
-          </div>
-
-          <div class="privacy-banner">
-            <div class="privacy-icon">&#128274;</div>
-            <p>
-              <strong>Nothing leaves your machine.</strong> No accounts, no uploads, no telemetry &mdash;
-              captures go to your clipboard or a folder you choose. The one exception is the optional Claude
-              Code (MCP) integration above: a token-gated server bound to 127.0.0.1, off the network by
-              construction.
-            </p>
+            <div class="cursor"></div>
           </div>
         </div>
       </section>
 
-      <!-- Keyboard shortcuts -->
-      <section id="shortcuts" class="reveal">
+      <section id="modes" aria-labelledby="modes-title">
         <div class="wrap">
-          <p class="section-label">Shortcuts</p>
-          <h2>Keyboard-first workflow</h2>
-          <div class="shortcuts-grid">
-            <div class="shortcut-card">
-              <div class="shortcut-keys">
-                <span class="kbd">&#8984;</span>
-                <span class="kbd">&#8679;</span>
-                <span class="kbd">9</span>
-              </div>
-              <div class="shortcut-info">
-                <strong>Screenshot</strong>
-                <p>Freeze screen and capture a region</p>
+          <p class="kicker">Four modes</p>
+          <h2 id="modes-title">
+            One keyboard shortcut away. <span>No setup dialogs.</span>
+          </h2>
+          <div class="modes">
+            <article class="mode reveal">
+              <span class="key"
+                ><kbd>&#8984;</kbd><kbd>&#8679;</kbd><kbd>9</kbd></span
+              ><span class="glyph"
+                ><svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"
+                  />
+                  <circle cx="12" cy="13" r="3" /></svg
+              ></span>
+              <h3>Screenshot</h3>
+              <p>Freeze the screen, drag a box, annotate, copy.</p>
+              <ul>
+                <li>Native Retina resolution</li>
+                <li>Movable, resizable selection</li>
+                <li>Rectangle, ellipse, arrow, line, pen</li>
+                <li>Colour presets, undo and redo</li>
+              </ul>
+            </article>
+            <article class="mode reveal">
+              <span class="key"
+                ><kbd>&#8984;</kbd><kbd>&#8679;</kbd><kbd>8</kbd></span
+              ><span class="glyph"
+                ><svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <circle cx="12" cy="12" r="4" fill="currentColor" /></svg
+              ></span>
+              <h3>Record</h3>
+              <p>Any screen or window, full or a region, straight to MP4.</p>
+              <ul>
+                <li>30 or 60 fps</li>
+                <li>System audio, mic, or both</li>
+                <li>High, Balanced or Small quality</li>
+                <li>Draw on screen while recording</li>
+              </ul>
+            </article>
+            <article class="mode reveal">
+              <span class="key"
+                ><kbd>&#8984;</kbd><kbd>&#8679;</kbd><kbd>7</kbd></span
+              ><span class="glyph"
+                ><svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"
+                  />
+                  <rect x="2" y="6" width="14" height="12" rx="2" /></svg
+              ></span>
+              <h3>Silent MP4 or GIF</h3>
+              <p>The same picker with no audio, for bug repros and docs.</p>
+              <ul>
+                <li>Silent MP4 by default</li>
+                <li>Flip a toggle for GIF</li>
+                <li>15, 30, 60 fps or custom (5 to 60)</li>
+                <li>Encoded as you record</li>
+              </ul>
+            </article>
+            <article class="mode reveal">
+              <span class="glyph"
+                ><svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect width="18" height="18" x="3" y="3" rx="2" />
+                  <circle cx="9" cy="9" r="2" />
+                  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></svg
+              ></span>
+              <h3>Edit an image</h3>
+              <p>Right-click a PNG, JPG or WebP and choose Open With.</p>
+              <ul>
+                <li>The same annotation tools</li>
+                <li>Save a copy or overwrite</li>
+                <li>Keeps native resolution and format</li>
+                <li>Never takes over as default viewer</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="num-title">
+        <div class="wrap">
+          <p class="kicker">Measured, not guessed</p>
+          <h2 id="num-title">Small files <span>without the mush.</span></h2>
+          <p class="sub">
+            Recordings are encoded with WebCodecs at constant quality, so a
+            still screen costs almost nothing and a fast scroll gets the bits it
+            needs.
+          </p>
+          <div class="numbers">
+            <div class="num-card reveal">
+              <span class="big">~8&#215;</span>
+              <p>
+                smaller as MP4 than GIF, on identical frames at the same
+                resolution, and the MP4 scored higher on quality.
+              </p>
+              <div class="bars">
+                <div>
+                  <span>GIF</span
+                  ><span class="track"
+                    ><i style="--w: 100%; --c: #8a8a93"></i></span
+                  ><b>661 KB</b>
+                </div>
+                <div>
+                  <span>MP4 H.264</span
+                  ><span class="track"><i style="--w: 16.6%"></i></span
+                  ><b>110 KB</b>
+                </div>
               </div>
             </div>
-            <div class="shortcut-card">
-              <div class="shortcut-keys">
-                <span class="kbd">&#8984;</span>
-                <span class="kbd">&#8679;</span>
-                <span class="kbd">8</span>
-              </div>
-              <div class="shortcut-info">
-                <strong>Screen recording</strong>
-                <p>Start or stop a screen recording</p>
-              </div>
-            </div>
-            <div class="shortcut-card">
-              <div class="shortcut-keys">
-                <span class="kbd">&#8984;</span>
-                <span class="kbd">&#8679;</span>
-                <span class="kbd">7</span>
-              </div>
-              <div class="shortcut-info">
-                <strong>Silent recording</strong>
-                <p>Start or stop a silent MP4 (or GIF) recording</p>
-              </div>
-            </div>
-            <div class="shortcut-card">
-              <div class="shortcut-keys">
-                <span class="kbd">&#8984;</span>
-                <span class="kbd">Z</span>
-              </div>
-              <div class="shortcut-info">
-                <strong>Undo</strong>
-                <p>Undo the last annotation</p>
-              </div>
-            </div>
-            <div class="shortcut-card">
-              <div class="shortcut-keys">
-                <span class="kbd">&#8984;</span>
-                <span class="kbd">&#8679;</span>
-                <span class="kbd">Z</span>
-              </div>
-              <div class="shortcut-info">
-                <strong>Redo</strong>
-                <p>Redo the last undone annotation</p>
-              </div>
-            </div>
-            <div class="shortcut-card">
-              <div class="shortcut-keys">
-                <span class="kbd">Esc</span>
-              </div>
-              <div class="shortcut-info">
-                <strong>Cancel</strong>
-                <p>Cancel the current capture</p>
-              </div>
-            </div>
-            <div class="shortcut-card">
-              <div class="shortcut-keys">
-                <span class="kbd">&#9166;</span>
-              </div>
-              <div class="shortcut-info">
-                <strong>Confirm</strong>
-                <p>Confirm and save the capture</p>
+            <div class="num-card reveal">
+              <span class="big">6.4&#215;</span>
+              <p>
+                range on a single 2.4-second GIF across the three quality
+                presets. One control sets size and quality together.
+              </p>
+              <div class="bars">
+                <div>
+                  <span>High</span
+                  ><span class="track"
+                    ><i style="--w: 100%; --c: #8a8a93"></i></span
+                  ><b>2022 KB</b>
+                </div>
+                <div>
+                  <span>Small</span
+                  ><span class="track"><i style="--w: 15.5%"></i></span
+                  ><b>314 KB</b>
+                </div>
               </div>
             </div>
           </div>
-          <p style="margin-top: 1rem; color: var(--text-secondary); font-size: 0.85rem">
-            All global hotkeys are configurable from the menu bar preferences.
+        </div>
+      </section>
+
+      <section id="mcp" aria-labelledby="mcp-title">
+        <div class="wrap">
+          <p class="kicker">Claude Code (MCP)</p>
+          <h2 id="mcp-title">
+            Hand Claude the evidence, <span>not your description of it.</span>
+          </h2>
+          <p class="sub">
+            Snap It runs a local MCP server so Claude Code can take screenshots,
+            or watch a Chrome session and collect the console errors, failed
+            requests and repro steps.
+          </p>
+          <div class="mcp">
+            <div class="tool-list reveal">
+              <span class="grp">Screen capture</span>
+              <div>
+                <code>capture_screen</code
+                ><span>Silently capture a display, get a saved path back.</span>
+              </div>
+              <div>
+                <code>capture_region</code
+                ><span>Silently capture a rectangle.</span>
+              </div>
+              <div>
+                <code>pick_region</code
+                ><span
+                  >Opens the real overlay and waits for you to choose and
+                  annotate.</span
+                >
+              </div>
+              <div>
+                <code>list_displays</code
+                ><span>Display ids and bounds for the other tools.</span>
+              </div>
+              <div>
+                <code>recent_captures</code
+                ><span>Recent captures in the save folder.</span>
+              </div>
+              <span class="grp">Browser sessions</span>
+              <div>
+                <code>start_browser_session</code
+                ><span
+                  >Opens Chrome under Snap It's control and starts
+                  collecting.</span
+                >
+              </div>
+              <div>
+                <code>get_console_errors</code
+                ><span
+                  >Errors and warnings, duplicates collapsed with a count.</span
+                >
+              </div>
+              <div>
+                <code>get_failed_requests</code
+                ><span>4xx, 5xx and failed requests: method, status, URL.</span>
+              </div>
+              <div>
+                <code>get_steps</code
+                ><span
+                  >The repro steps, one line each, with detail on request.</span
+                >
+              </div>
+            </div>
+            <div class="reveal">
+              <div class="term">
+                <div class="term-bar">
+                  <i></i><i></i><i></i><span>Terminal</span
+                  ><button class="copy" type="button" data-copy="mcpCmd">
+                    <svg
+                      class="ic"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect width="14" height="14" x="8" y="8" rx="2" />
+                      <path
+                        d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
+                      /></svg
+                    ><span>Copy</span>
+                  </button>
+                </div>
+                <pre><code><span class="c-c"># Tray &#8594; Claude Code (MCP) &#8594; Copy setup command</span>
+<span id="mcpCmd">claude mcp add --transport http snapit http://127.0.0.1:47317/mcp --header "Authorization: Bearer &lt;token-from-tray&gt;"</span>
+
+<span class="c-g">&#10003; snapit tools ready in the next Claude Code session</span></code></pre>
+              </div>
+              <div class="guard">
+                <div>
+                  <b>127.0.0.1 only</b>Nothing outside your machine can reach
+                  the server.
+                </div>
+                <div>
+                  <b>Bearer token</b>Made once per install. Regenerate it from
+                  the tray any time.
+                </div>
+                <div>
+                  <b>No DNS rebinding</b>Host and Origin checks block a stray
+                  browser tab.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="local" class="local" aria-labelledby="local-title">
+        <div class="wrap">
+          <div>
+            <p class="kicker">Local-only</p>
+            <h2 id="local-title">Nothing leaves <span>your machine.</span></h2>
+            <p class="sub" style="margin: 1rem 0 0">
+              Captures go to your clipboard or a folder you choose. The only
+              listener is the optional MCP server above, bound to 127.0.0.1 and
+              token-gated.
+            </p>
+          </div>
+          <ul class="nolist">
+            <li>
+              <svg
+                class="ic"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                undefined
+              </svg>
+              <s>Accounts</s>
+            </li>
+            <li>
+              <svg
+                class="ic"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                undefined
+              </svg>
+              <s>Uploads</s>
+            </li>
+            <li>
+              <svg
+                class="ic"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                undefined
+              </svg>
+              <s>Telemetry</s>
+            </li>
+            <li>
+              <svg
+                class="ic"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                undefined
+              </svg>
+              <s>Outbound network calls</s>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="keys" aria-labelledby="keys-title">
+        <div class="wrap">
+          <p class="kicker">Shortcuts</p>
+          <h2 id="keys-title">Keyboard first. <span>Mouse optional.</span></h2>
+          <div class="keys">
+            <div>
+              Screenshot
+              <span><kbd>&#8984;</kbd><kbd>&#8679;</kbd><kbd>9</kbd></span>
+            </div>
+            <div>
+              Record
+              <span><kbd>&#8984;</kbd><kbd>&#8679;</kbd><kbd>8</kbd></span>
+            </div>
+            <div>
+              Silent MP4 / GIF
+              <span><kbd>&#8984;</kbd><kbd>&#8679;</kbd><kbd>7</kbd></span>
+            </div>
+            <div>
+              Copy annotated image <span><kbd>&#8984;</kbd><kbd>C</kbd></span>
+            </div>
+            <div>
+              Undo <span><kbd>&#8984;</kbd><kbd>Z</kbd></span>
+            </div>
+            <div>
+              Redo <span><kbd>&#8984;</kbd><kbd>&#8679;</kbd><kbd>Z</kbd></span>
+            </div>
+            <div>
+              Stroke thickness <span><kbd>&#8984;</kbd><kbd>scroll</kbd></span>
+            </div>
+            <div>
+              Cancel or stop <span><kbd>Esc</kbd></span>
+            </div>
+          </div>
+          <p class="note">
+            Capture hotkeys are configurable in Settings. Windows and Linux use
+            Ctrl instead of &#8984;.
           </p>
         </div>
       </section>
 
-      <!-- Install -->
-      <section id="install" class="reveal">
+      <section id="install" aria-labelledby="install-title">
         <div class="wrap">
-          <p class="section-label">Install</p>
-          <h2>Getting started on macOS</h2>
-          <div class="install-note">
-            <p>
-              Snap It is signed but not notarized (that requires a paid Apple Developer account), so the first
-              launch is blocked with <em>&ldquo;could not verify &hellip; malware.&rdquo;</em> The app is safe
-              &mdash; clear the quarantine flag once:
-            </p>
+          <p class="kicker">Install</p>
+          <h2 id="install-title">Download, drag, <span>done.</span></h2>
+          <div class="install">
+            <article class="os reveal">
+              <span class="tag ok">Supported</span>
+              <h3>macOS</h3>
+              <p>Open the .dmg and drag Snap It to Applications.</p>
+              <code>snapit-&lt;version&gt;-mac-&lt;arch&gt;.dmg</code>
+            </article>
+            <article class="os reveal">
+              <span class="tag exp">Experimental</span>
+              <h3>Windows</h3>
+              <p>
+                Run the installer. SmartScreen may ask: More info, then Run
+                anyway.
+              </p>
+              <code>snapit-&lt;version&gt;-win-&lt;arch&gt;-setup.exe</code>
+            </article>
+            <article class="os reveal">
+              <span class="tag exp">Experimental</span>
+              <h3>Linux</h3>
+              <p>Make it executable and run. May need libfuse2.</p>
+              <code>snapit-&lt;version&gt;-linux-&lt;arch&gt;.AppImage</code>
+            </article>
           </div>
-          <div class="code-block">
-            <div class="code-header">
-              <span class="code-label">Terminal</span>
-              <button class="copy-btn" aria-label="Copy xattr command to clipboard">Copy</button>
+          <div class="term gate reveal">
+            <div class="term-bar">
+              <i></i><i></i><i></i><span>First launch on macOS</span
+              ><button class="copy" type="button" data-copy="xattr">
+                <svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect width="14" height="14" x="8" y="8" rx="2" />
+                  <path
+                    d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
+                  /></svg
+                ><span>Copy</span>
+              </button>
             </div>
-            <pre><code id="xattrCmd">xattr -dr com.apple.quarantine /Applications/snapit.app</code></pre>
+            <pre><code><span class="c-c"># Snap It is signed but not notarized (that needs a paid Apple account),
+# so macOS blocks the first launch. Clear the quarantine flag once:</span>
+<span id="xattr">xattr -dr com.apple.quarantine /Applications/snapit.app</span>
+<span class="c-c"># or: System Settings &#8594; Privacy &amp; Security &#8594; Open Anyway. Then allow Screen Recording.</span></code></pre>
           </div>
-          <div class="alt-method">
-            <strong>Alternative:</strong> System Settings &#8594; Privacy &amp; Security &#8594; Open Anyway
-          </div>
-          <p class="platform-note">
-            <strong>macOS</strong> is the primary platform. Windows and Linux builds are included in releases
-            but are experimental and unverified on real hardware.
-          </p>
         </div>
       </section>
     </main>
 
     <footer>
       <div class="wrap">
-        <p>
-          Built with Electron, TypeScript, React &amp; Konva &middot;
-          <a href="https://github.com/karantrehan3/snapit">GitHub</a> &middot;
-          <a href="https://github.com/karantrehan3/snapit/blob/master/LICENSE">MIT</a>
-        </p>
-        <p>&copy; 2026 Karan Trehan</p>
+        <span
+          >Snap It &#183; Electron, TypeScript, React, Konva &#183; MIT &#183;
+          &#169; 2026 Karan Trehan</span
+        >
+        <span
+          ><a href="https://github.com/karantrehan3/snapit">GitHub</a> &#183;
+          <a href="https://github.com/karantrehan3/snapit/releases/latest"
+            >Releases</a
+          >
+          &#183;
+          <a href="https://github.com/karantrehan3/snapit/blob/master/LICENSE"
+            >Licence</a
+          ></span
+        >
       </div>
     </footer>
 
     <script>
-      ;(function () {
-        /* ── Configurable timing (ms) ── */
-        var SCENE_DISPLAY = 3600 // how long each hero scene stays visible
-        var SHOT_START = 350 // delay before the first annotation appears
-        var SHOT_STEP = 520 // delay between successive annotation shapes
-        var TIMER_TICK = 380 // recording-timer increment interval
-        var TOAST_LEAD = 750 // show a scene's toast this long before it ends
-        var COPY_FEEDBACK = 1500 // "Copied!" button feedback duration
-
-        /* ── Theme toggle ── */
-        var toggleBtn = document.getElementById('themeToggle')
-        var root = document.documentElement
-
-        function getEffectiveTheme() {
-          var stored = localStorage.getItem('theme')
-          if (stored === 'light' || stored === 'dark') return stored
-          return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
-        }
-
-        function applyTheme(theme) {
-          root.setAttribute('data-theme', theme)
-          toggleBtn.textContent = theme === 'dark' ? '☀️' : '🌙'
-          toggleBtn.setAttribute(
-            'aria-label',
-            theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
-          )
-        }
-
-        applyTheme(getEffectiveTheme())
-
-        toggleBtn.addEventListener('click', function () {
-          var next = getEffectiveTheme() === 'dark' ? 'light' : 'dark'
-          localStorage.setItem('theme', next)
-          applyTheme(next)
-        })
-
-        window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () {
-          if (!localStorage.getItem('theme')) {
-            applyTheme(getEffectiveTheme())
-          }
-        })
-
-        /* ── Portfolio nav ── */
-        if (new URLSearchParams(location.search).get('ref') === 'portfolio') {
-          var nav = document.getElementById('navHome')
-          if (nav) nav.removeAttribute('hidden')
-          document.body.classList.add('has-nav')
-          var back = document.getElementById('navBack')
-          if (back)
-            back.addEventListener('click', function (e) {
+      (function () {
+        var reduceMotion = matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        if (new URLSearchParams(location.search).get("ref") === "portfolio") {
+          document.getElementById("navHome").hidden = false;
+          document
+            .getElementById("navBack")
+            .addEventListener("click", function (e) {
               if (document.referrer && history.length > 1) {
-                e.preventDefault()
-                history.back()
+                e.preventDefault();
+                history.back();
               }
-            })
+            });
         }
-
-        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-        /* ── Hero scene cycler (Screenshot → Record → GIF → Edit) ── */
-        var demoTitle = document.getElementById('demoTitle')
-        var demoScenes = Array.prototype.slice.call(document.querySelectorAll('.demo-scene'))
-        var SCENE_TITLE = {
-          shot: 'Snap It — Screenshot',
-          video: 'Snap It — Record',
-          gif: 'Snap It — Silent recording',
-          edit: 'Snap It — Edit image'
-        }
-        var shotSteps = [
-          { shape: 'demoRect', tool: 'toolRect' },
-          { shape: 'demoEllipse', tool: 'toolEllipse' },
-          { shape: 'demoArrow', tool: 'toolArrow' },
-          { shape: 'demoPen', tool: 'toolPen' }
-        ]
-        var editSteps = ['editRect', 'editArrow']
-        var sceneTimers = []
-
-        function clearSceneTimers() {
-          sceneTimers.forEach(function (t) {
-            clearTimeout(t)
-            clearInterval(t)
-          })
-          sceneTimers = []
-        }
-
-        function resetScene(scene) {
-          scene.querySelectorAll('.demo-shape').forEach(function (el) {
-            el.classList.remove('visible')
-          })
-          scene.querySelectorAll('.tool-btn').forEach(function (el) {
-            el.classList.remove('active')
-          })
-          var toast = scene.querySelector('[data-toast]')
-          if (toast) toast.classList.remove('visible')
-          var timer = scene.querySelector('[data-timer]')
-          if (timer) timer.textContent = '00:00'
-        }
-
-        function fmtTime(s) {
-          var m = Math.floor(s / 60)
-          return (m < 10 ? '0' : '') + m + ':' + (s % 60 < 10 ? '0' : '') + (s % 60)
-        }
-
-        function showToast(scene) {
-          var toast = scene.querySelector('[data-toast]')
-          if (toast) toast.classList.add('visible')
-        }
-
-        function revealShapes(scene, steps, useTools) {
-          var i = 0
-          function step() {
-            if (i >= steps.length) {
-              showToast(scene)
-              return
-            }
-            if (useTools) {
-              if (i > 0) {
-                var prev = document.getElementById(steps[i - 1].tool)
-                if (prev) prev.classList.remove('active')
-              }
-              var tool = document.getElementById(steps[i].tool)
-              if (tool) tool.classList.add('active')
-            }
-            var id = useTools ? steps[i].shape : steps[i]
-            var shape = document.getElementById(id)
-            if (shape) shape.classList.add('visible')
-            i++
-            sceneTimers.push(setTimeout(step, SHOT_STEP))
-          }
-          sceneTimers.push(setTimeout(step, SHOT_START))
-        }
-
-        function runRecording(scene) {
-          var timer = scene.querySelector('[data-timer]')
-          if (timer) {
-            var t = 0
-            sceneTimers.push(
-              setInterval(function () {
-                t++
-                timer.textContent = fmtTime(t)
-              }, TIMER_TICK)
-            )
-          }
-          sceneTimers.push(
-            setTimeout(function () {
-              showToast(scene)
-            }, SCENE_DISPLAY - TOAST_LEAD)
-          )
-        }
-
-        function activateScene(idx) {
-          clearSceneTimers()
-          demoScenes.forEach(function (s) {
-            s.classList.remove('active')
-            resetScene(s)
-          })
-          var scene = demoScenes[idx]
-          if (!scene) return
-          scene.classList.add('active')
-          var name = scene.getAttribute('data-scene')
-          if (demoTitle) demoTitle.textContent = SCENE_TITLE[name] || 'Snap It'
-          if (name === 'shot') revealShapes(scene, shotSteps, true)
-          else if (name === 'edit') revealShapes(scene, editSteps, false)
-          else runRecording(scene)
-        }
-
-        if (reduceMotion) {
-          // Show the first scene statically (CSS forces .demo-shape visible); no cycling.
-          if (demoScenes[0]) {
-            demoScenes[0].classList.add('active')
-            demoScenes[0].querySelectorAll('.demo-shape').forEach(function (el) {
-              el.classList.add('visible')
-            })
-          }
-          if (demoTitle) demoTitle.textContent = SCENE_TITLE.shot
-        } else if (demoScenes.length) {
-          var sceneIdx = 0
-          activateScene(0)
-          setInterval(function () {
-            sceneIdx = (sceneIdx + 1) % demoScenes.length
-            activateScene(sceneIdx)
-          }, SCENE_DISPLAY)
-        }
-
-        /* ── Tabs ── */
-        var tabs = document.querySelectorAll('.tab-btn')
-        tabs.forEach(function (tab) {
-          tab.addEventListener('click', function () {
-            tabs.forEach(function (t) {
-              t.setAttribute('aria-selected', 'false')
-              var panel = document.getElementById(t.getAttribute('aria-controls'))
-              if (panel) panel.classList.remove('active')
-            })
-            tab.setAttribute('aria-selected', 'true')
-            var activePanel = document.getElementById(tab.getAttribute('aria-controls'))
-            if (activePanel) activePanel.classList.add('active')
-          })
-          tab.addEventListener('keydown', function (e) {
-            var idx = Array.from(tabs).indexOf(tab)
-            var next = -1
-            if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length
-            else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length
-            if (next >= 0) {
-              e.preventDefault()
-              tabs[next].click()
-              tabs[next].focus()
-            }
-          })
-        })
-
-        /* ── Copy to clipboard ── */
-        document.querySelectorAll('.copy-btn').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            var code = btn.closest('.code-block').querySelector('code')
-            if (!code) return
-            var text = code.textContent
+        var root = document.documentElement;
+        var tt = document.getElementById("themeToggle");
+        if (tt)
+          tt.addEventListener("click", function () {
+            var next =
+              root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+            root.setAttribute("data-theme", next);
+            localStorage.setItem("theme", next);
+          });
+        document.querySelectorAll("[data-copy]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var text = document.getElementById(btn.dataset.copy).textContent;
             navigator.clipboard.writeText(text).then(function () {
-              btn.textContent = 'Copied!'
-              btn.classList.add('copied')
+              var label = btn.querySelector("span");
+              label.textContent = "Copied";
+              btn.classList.add("done");
               setTimeout(function () {
-                btn.textContent = 'Copy'
-                btn.classList.remove('copied')
-              }, COPY_FEEDBACK)
-            })
-          })
-        })
-
-        /* ── Scroll reveal ── */
-        if (!reduceMotion && 'IntersectionObserver' in window) {
-          var obs = new IntersectionObserver(
+                label.textContent = "Copy";
+                btn.classList.remove("done");
+              }, 1500);
+            });
+          });
+        });
+        var items = document.querySelectorAll(".reveal");
+        if (reduceMotion || !("IntersectionObserver" in window)) {
+          items.forEach(function (el) {
+            el.classList.add("visible");
+          });
+        } else {
+          var io = new IntersectionObserver(
             function (entries) {
               entries.forEach(function (e) {
-                if (e.isIntersecting) {
-                  e.target.classList.add('visible')
-                  obs.unobserve(e.target)
-                }
-              })
+                if (!e.isIntersecting) return;
+                e.target.classList.add("visible");
+                io.unobserve(e.target);
+              });
             },
-            { threshold: 0.12 }
-          )
-          document.querySelectorAll('.reveal').forEach(function (el) {
-            obs.observe(el)
-          })
-        } else {
-          document.querySelectorAll('.reveal').forEach(function (el) {
-            el.classList.add('visible')
-          })
+            { threshold: 0.12 },
+          );
+          items.forEach(function (el) {
+            io.observe(el);
+          });
         }
-      })()
+
+        // The hero demo: select, annotate, copy, record, on a loop
+        var demo = document.getElementById("demo");
+        var recSec = document.getElementById("recSec");
+        var STEPS = [1200, 1400, 2600, 1800, 3600];
+        if (reduceMotion) {
+          demo.dataset.step = "3";
+          return;
+        }
+        var step = 0,
+          timer = null;
+        var go = function () {
+          demo.dataset.step = String(step);
+          if (step === 4) {
+            var s = 0;
+            recSec.textContent = "0";
+            timer = setInterval(function () {
+              s = (s + 1) % 10;
+              recSec.textContent = String(s);
+            }, 1000);
+          } else if (timer) {
+            clearInterval(timer);
+            timer = null;
+          }
+          setTimeout(function () {
+            step = (step + 1) % STEPS.length;
+            go();
+          }, STEPS[step]);
+        };
+        go();
+      })();
     </script>
   </body>
 </html>
