@@ -8,11 +8,11 @@
       content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
     />
     <title>
-      Snap It: local-only screenshots, recordings and image annotation
+      Snap It: local-only screenshots, recordings and web-app captures for QA
     </title>
     <meta
       name="description"
-      content="Screenshot, record MP4 or GIF, and annotate images from the menu bar. Everything stays on your machine. Optional Claude Code MCP tools for screenshots and browser sessions."
+      content="Screenshots, recordings and full web-app captures with console, network and repro steps, kept in a library and shared as a report. Everything stays on your machine. Optional Claude Code MCP tools for screenshots and browser sessions."
     />
     <meta
       property="og:title"
@@ -699,6 +699,111 @@
       .screen[data-step="3"] .cursor {
         opacity: 0;
       }
+      .mtag {
+        position: absolute;
+        z-index: 6;
+        left: 3%;
+        bottom: 5%;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.35rem 0.4rem 0.35rem 0.75rem;
+        border-radius: 999px;
+        background: #1c1c1f;
+        border: 1px solid #333;
+        color: #fff;
+        font: 600 0.72rem var(--sans);
+      }
+      .mtag b {
+        padding: 0.12rem 0.45rem;
+        border-radius: 999px;
+        background: #2e2e33;
+        font: 600 0.68rem var(--mono);
+      }
+      .edit {
+        position: absolute;
+        z-index: 5;
+        left: 16%;
+        top: 12%;
+        width: 60%;
+        height: 64%;
+        border-radius: 0.6rem;
+        background: #2a2a2e;
+        box-shadow: 0 30px 60px -20px rgb(0 0 0 / 60%);
+        overflow: hidden;
+        opacity: 0;
+        transform: translateY(16px) scale(0.97);
+        transition:
+          opacity 0.4s,
+          transform 0.5s var(--ease);
+      }
+      .edit .win-bar {
+        align-items: center;
+        background: #1c1c1f;
+        color: #cfcfd4;
+        font: 600 0.66rem var(--mono);
+      }
+      .edit .win-bar span {
+        margin-left: 0.6rem;
+      }
+      .edit .pic {
+        position: absolute;
+        inset: 2rem 0.9rem 0.9rem;
+        border-radius: 0.35rem;
+        background:
+          radial-gradient(circle at 78% 26%, #fff3c4 0 7%, transparent 7.5%),
+          linear-gradient(170deg, transparent 58%, #3f7d5a 58.5%),
+          linear-gradient(160deg, #9ec5e8, #f2d6a2 70%);
+        overflow: hidden;
+      }
+      .edit .blk {
+        position: absolute;
+        left: 8%;
+        top: 14%;
+        width: 34%;
+        height: 14%;
+        border-radius: 2px;
+        background: repeating-conic-gradient(#56565c 0 25%, #7a7a82 0 50%) 0 0 / 10px 10px;
+      }
+      .edit svg.ann {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .screen[data-step="5"] .sel {
+        opacity: 1;
+      }
+      .screen[data-step="5"] .recpill {
+        opacity: 1;
+        transform: scale(1);
+      }
+      .screen[data-step="5"] .cursor,
+      .screen[data-step="6"] .cursor {
+        opacity: 0;
+      }
+      .screen[data-step="6"] .edit {
+        opacity: 1;
+        transform: none;
+      }
+      .edit .ann ellipse {
+        stroke-dasharray: none;
+        stroke-dashoffset: 0;
+        opacity: 0;
+        transition: opacity 0.4s 0.6s;
+      }
+      .screen[data-step="6"] .edit .ann ellipse {
+        opacity: 1;
+      }
+      .screen[data-step="6"] .tools {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      .screen[data-step="6"] .toast {
+        opacity: 1;
+        transform: translate(-50%, 0);
+        transition-delay: 1.6s;
+      }
       /* sections */
       section {
         padding: var(--space) 0 0;
@@ -1239,6 +1344,28 @@
           clip-path: none;
         }
       }
+      /* contrast fixes */
+      .btn.red,
+      .pill b {
+        background: #c4352a;
+        border-color: #c4352a;
+      }
+      .btn.red:hover {
+        background: #d03c30;
+      }
+      .c-c {
+        color: #8f8f99;
+      }
+      :root[data-theme="light"] .kicker,
+      :root[data-theme="light"] .tool-list code {
+        color: #c13426;
+      }
+      :root[data-theme="light"] .tag.ok {
+        color: #2b7a3b;
+      }
+      :root[data-theme="light"] .tag.exp {
+        color: #7d6200;
+      }
     </style>
   </head>
   <body>
@@ -1258,9 +1385,9 @@
           ><img src="build/icon.png" alt="" width="30" height="30" />Snap It</a
         >
         <nav class="links" aria-label="Sections">
-          <a href="#modes">Modes</a><a href="#mcp">Claude Code</a
-          ><a href="#local">Privacy</a><a href="#keys">Shortcuts</a
-          ><a href="#install">Install</a>
+          <a href="#modes">Modes</a><a href="#web">Web capture</a
+          ><a href="#app">The app</a><a href="#mcp">Claude Code</a
+          ><a href="#local">Privacy</a><a href="#install">Install</a>
         </nav>
         <a
           class="icon-btn"
@@ -1326,16 +1453,15 @@
       <section class="hero" aria-labelledby="hero-title">
         <div class="wrap">
           <span class="pill"
-            ><b>New</b> Claude Code tools: screenshots and browser
-            sessions</span
+            ><b>4.0</b> Capture a web app, keep a library, send a report</span
           >
           <h1 id="hero-title">
             Capture it. Mark it up. <span class="bracket">Ship the bug.</span>
           </h1>
           <p class="lede">
-            A menu-bar app for QA: freeze the screen and annotate, record MP4 or
-            GIF with one key, and mark up images you already have. Everything
-            stays on your machine.
+            Screenshots, recordings and everything a web app did, from the
+            console to every click, kept in one library and sent as a report.
+            Everything stays on your machine.
           </p>
           <div class="actions">
             <a
@@ -1413,6 +1539,16 @@
                 pathLength="100"
               />
             </svg>
+            <div class="edit">
+              <div class="win-bar"><i></i><i></i><i></i><span>bug-report.png &#183; Snap It</span></div>
+              <div class="pic">
+                <span class="blk"></span>
+                <svg class="ann" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  <ellipse cx="66" cy="62" rx="20" ry="14" pathLength="100" />
+                </svg>
+              </div>
+            </div>
+            <div class="mtag"><span id="modeName">Screenshot</span><b id="modeKey">&#8984;&#8679;9</b></div>
             <div class="tools">
               <i class="on"
                 ><svg
@@ -1483,8 +1619,8 @@
               ><span class="sw" style="--c: #ffd43b"></span
               ><span class="sw" style="--c: #51cf66"></span
               ><span class="sw" style="--c: #4dabf7"></span
-              ><span class="sep"></span> <span class="act">Save</span
-              ><span class="act primary">Copy</span>
+              ><span class="sep"></span> <span class="act" id="actSave">Save</span
+              ><span class="act primary" id="actMain">Copy</span>
             </div>
             <div class="toast">
               <svg
@@ -1499,10 +1635,10 @@
               >
                 <path d="M20 6 9 17l-5-5" />
               </svg>
-              Copied to clipboard
+              <span id="toastTxt">Copied to clipboard</span>
             </div>
             <div class="recpill">
-              <i></i>REC <span id="recSec">00:00</span><b>MP4 &#183; 30 fps</b>
+              <i></i>REC <span id="recSec">00:00</span><b id="recFmt">MP4 &#183; 30 fps</b>
             </div>
             <div class="cursor"></div>
           </div>
@@ -1511,7 +1647,7 @@
 
       <section id="modes" aria-labelledby="modes-title">
         <div class="wrap">
-          <p class="kicker">Four modes</p>
+          <p class="kicker">Capture modes</p>
           <h2 id="modes-title">
             One keyboard shortcut away. <span>No setup dialogs.</span>
           </h2>
@@ -1540,8 +1676,9 @@
               <ul>
                 <li>Native Retina resolution</li>
                 <li>Movable, resizable selection</li>
-                <li>Rectangle, ellipse, arrow, line, pen</li>
-                <li>Colour presets, undo and redo</li>
+                <li>Shapes, arrows, pen and text</li>
+                <li>Redact, solid or pixelated</li>
+                <li>Color presets, undo and redo</li>
               </ul>
             </article>
             <article class="mode reveal">
@@ -1564,10 +1701,10 @@
               <h3>Record</h3>
               <p>Any screen or window, full or a region, straight to MP4.</p>
               <ul>
-                <li>30 or 60 fps</li>
+                <li>30 or 60 fps, or keep only the last N seconds</li>
                 <li>System audio, mic, or both</li>
                 <li>High, Balanced or Small quality</li>
-                <li>Draw on screen while recording</li>
+                <li>Draw and mark moments while recording</li>
               </ul>
             </article>
             <article class="mode reveal">
@@ -1621,6 +1758,231 @@
                 <li>Save a copy or overwrite</li>
                 <li>Keeps native resolution and format</li>
                 <li>Never takes over as default viewer</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="web" aria-labelledby="web-title">
+        <div class="wrap">
+          <p class="kicker">Capture a web app</p>
+          <h2 id="web-title">
+            Everything the page did. <span>Not your memory of it.</span>
+          </h2>
+          <p class="sub">
+            Choose <b>Capture a web app</b> and Snap It opens Chrome under its
+            control, recording the console, the network, every navigation and
+            every click and form fill over the DevTools Protocol.
+          </p>
+          <div class="modes">
+            <article class="mode reveal">
+              <span class="glyph"
+                ><svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M2 12h20" />
+                  <path
+                    d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
+                  /></svg
+              ></span>
+              <h3>Two phases</h3>
+              <p>Set up first, capture second.</p>
+              <ul>
+                <li>Sign in and navigate freely: setup is thrown away</li>
+                <li>Press Start capture and the clock restarts</li>
+                <li>The on-screen bar says which phase you are in</li>
+              </ul>
+            </article>
+            <article class="mode reveal">
+              <span class="glyph"
+                ><svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m4 17 6-6-6-6" />
+                  <path d="M12 19h8" /></svg
+              ></span>
+              <h3>Console and network</h3>
+              <p>The evidence a bug report usually lacks.</p>
+              <ul>
+                <li>Errors and warnings, with duplicates counted</li>
+                <li>Every failure keeps its response body</li>
+                <li>Successful XHR and fetch bodies up to 32 KB</li>
+              </ul>
+            </article>
+            <article class="mode reveal">
+              <span class="glyph"
+                ><svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"
+                  />
+                  <path d="M4 22v-7" /></svg
+              ></span>
+              <h3>Every step</h3>
+              <p>Clicks and form fills, in order.</p>
+              <ul>
+                <li>Selectors and an ARIA snapshot per action</li>
+                <li>Steps seek the recording to their moment</li>
+                <li>Mic and system audio from the session bar</li>
+              </ul>
+            </article>
+            <article class="mode reveal">
+              <span class="glyph"
+                ><svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m16 18 6-6-6-6" />
+                  <path d="m8 6-6 6 6 6" /></svg
+              ></span>
+              <h3>A test to start from</h3>
+              <p>The session as a Playwright file.</p>
+              <ul>
+                <li>generated.spec.ts beside the capture</li>
+                <li>The same steps, assertions left to you</li>
+                <li>Recordings land in the same bundle</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="app" aria-labelledby="app-title">
+        <div class="wrap">
+          <p class="kicker">The app</p>
+          <h2 id="app-title">Every capture, <span>one window.</span></h2>
+          <p class="sub">
+            Overview, Captures, Analytics, Claude Code, Settings and About live
+            in one window. Close it and it hides, coming back where you left
+            off, while Snap It stays in the menu bar with its hotkeys.
+          </p>
+          <div class="modes">
+            <article class="mode reveal">
+              <span class="glyph"
+                ><svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="3" width="7" height="7" rx="1" />
+                  <rect x="14" y="3" width="7" height="7" rx="1" />
+                  <rect x="3" y="14" width="7" height="7" rx="1" />
+                  <rect x="14" y="14" width="7" height="7" rx="1" /></svg
+              ></span>
+              <h3>A library</h3>
+              <p>Every capture in your save folder.</p>
+              <ul>
+                <li>Newest first, grouped by day</li>
+                <li>Filter by Problems, Videos, GIFs, Shots, Web</li>
+                <li>Rename in place, reveal, copy as Markdown</li>
+              </ul>
+            </article>
+            <article class="mode reveal">
+              <span class="glyph"
+                ><svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                  />
+                  <path d="M14 2v6h6" />
+                  <path d="M8 13h8M8 17h5" /></svg
+              ></span>
+              <h3>A report</h3>
+              <p>Reads like a bug report, not a log.</p>
+              <ul>
+                <li>What went wrong first, then where</li>
+                <li>Network table with a waterfall, console beside it</li>
+                <li>Every timestamp seeks the video</li>
+              </ul>
+            </article>
+            <article class="mode reveal">
+              <span class="glyph"
+                ><svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                  <path d="m16 6-4-4-4 4" />
+                  <path d="M12 2v13" /></svg
+              ></span>
+              <h3>Markers and sharing</h3>
+              <p>The same page goes to whoever you send it to.</p>
+              <ul>
+                <li>Mark moments while recording, rename them after</li>
+                <li>Share one .html file</li>
+                <li>Or a .zip of the bundle when it is too big to mail</li>
+              </ul>
+            </article>
+            <article class="mode reveal">
+              <span class="glyph"
+                ><svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 3v18h18" />
+                  <path d="M8 17V9M13 17V5M18 17v-6" /></svg
+              ></span>
+              <h3>Analytics</h3>
+              <p>Across every capture, not just the open one.</p>
+              <ul>
+                <li>Counts per day from every session</li>
+                <li>Built from files on your disk</li>
+                <li>Nothing is sent anywhere</li>
               </ul>
             </article>
           </div>
@@ -1765,8 +2127,8 @@
                     ><span>Copy</span>
                   </button>
                 </div>
-                <pre><code><span class="c-c"># Tray &#8594; Claude Code (MCP) &#8594; Copy setup command</span>
-<span id="mcpCmd">claude mcp add --transport http snapit http://127.0.0.1:47317/mcp --header "Authorization: Bearer &lt;token-from-tray&gt;"</span>
+                <pre><code><span class="c-c"># Snap It &#8594; Claude Code &#8594; Copy</span>
+<span id="mcpCmd">claude mcp add --transport http snapit http://127.0.0.1:47317/mcp --header "Authorization: Bearer &lt;token&gt;"</span>
 
 <span class="c-g">&#10003; snapit tools ready in the next Claude Code session</span></code></pre>
               </div>
@@ -1777,7 +2139,7 @@
                 </div>
                 <div>
                   <b>Bearer token</b>Made once per install. Regenerate it from
-                  the tray any time.
+                  the Claude Code page any time.
                 </div>
                 <div>
                   <b>No DNS rebinding</b>Host and Origin checks block a stray
@@ -1797,7 +2159,7 @@
             <p class="sub" style="margin: 1rem 0 0">
               Captures go to your clipboard or a folder you choose. The only
               listener is the optional MCP server above, bound to 127.0.0.1 and
-              token-gated.
+              token-gated. The one outbound call is an update check against GitHub releases.
             </p>
           </div>
           <ul class="nolist">
@@ -1812,7 +2174,7 @@
                 stroke-linejoin="round"
                 aria-hidden="true"
               >
-                undefined
+                <path d="M18 6 6 18" /><path d="m6 6 12 12" />
               </svg>
               <s>Accounts</s>
             </li>
@@ -1827,7 +2189,7 @@
                 stroke-linejoin="round"
                 aria-hidden="true"
               >
-                undefined
+                <path d="M18 6 6 18" /><path d="m6 6 12 12" />
               </svg>
               <s>Uploads</s>
             </li>
@@ -1842,7 +2204,7 @@
                 stroke-linejoin="round"
                 aria-hidden="true"
               >
-                undefined
+                <path d="M18 6 6 18" /><path d="m6 6 12 12" />
               </svg>
               <s>Telemetry</s>
             </li>
@@ -1857,9 +2219,9 @@
                 stroke-linejoin="round"
                 aria-hidden="true"
               >
-                undefined
+                <path d="M18 6 6 18" /><path d="m6 6 12 12" />
               </svg>
-              <s>Outbound network calls</s>
+              <s>Cloud sync</s>
             </li>
           </ul>
         </div>
@@ -2044,7 +2406,20 @@
         // The hero demo: select, annotate, copy, record, on a loop
         var demo = document.getElementById("demo");
         var recSec = document.getElementById("recSec");
-        var STEPS = [1200, 1400, 2600, 1800, 3600];
+        var STEPS = [1200, 1400, 2600, 1800, 3600, 3200, 3600];
+        var SHOT = ["Screenshot", "⌘⇧9"];
+        var MODE = [SHOT, SHOT, SHOT, SHOT, ["Record", "⌘⇧8"], ["Silent GIF", "⌘⇧7"], ["Edit an image", "Open With"]];
+        var byId = function (id) {
+          return document.getElementById(id);
+        };
+        var label = function (n) {
+          byId("modeName").textContent = MODE[n][0];
+          byId("modeKey").textContent = MODE[n][1];
+          byId("recFmt").textContent = n === 5 ? "GIF · 15 fps" : "MP4 · 30 fps";
+          byId("toastTxt").textContent = n === 6 ? "Saved a copy" : "Copied to clipboard";
+          byId("actSave").textContent = n === 6 ? "Overwrite" : "Save";
+          byId("actMain").textContent = n === 6 ? "Save a copy" : "Copy";
+        };
         if (reduceMotion) {
           demo.dataset.step = "3";
           return;
@@ -2053,7 +2428,8 @@
           timer = null;
         var go = function () {
           demo.dataset.step = String(step);
-          if (step === 4) {
+          label(step);
+          if (step === 4 || step === 5) {
             var s = 0;
             recSec.textContent = "0";
             timer = setInterval(function () {

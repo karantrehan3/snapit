@@ -5,8 +5,8 @@
 <h1 align="center">Snap It</h1>
 
 <p align="center">
-  A fast, local-only screenshot &amp; screen-recording tool for QA — Lightshot-style capture,
-  on-image annotation, and one-key recording, all from the menu bar.
+  A local-only capture tool for QA — screenshots, recordings and full web-app sessions
+  (console, network, every click), kept in a library and turned into a report you can send.
 </p>
 
 <p align="center">
@@ -29,8 +29,10 @@
 
 ## What it is
 
-**snapit** is a desktop tray app that lives in your menu bar and gives you three capture modes
-behind global hotkeys — plus an editor for images you already have:
+**snapit** is a desktop app with one window — Overview, Captures, Analytics, Claude Code,
+Settings, About — that stays resident in the menu bar when closed, so its global hotkeys keep
+working. It gives you three capture modes behind those hotkeys, a fourth for web apps, and an
+editor for images you already have:
 
 - **Screenshot** (`⌘⇧9`) — freeze the screen, drag a resizable selection box, annotate it, then
   copy or save.
@@ -38,12 +40,15 @@ behind global hotkeys — plus an editor for images you already have:
   audio, and record to a native `.mp4`.
 - **Record silent** (`⌘⇧7`) — same source/region picker and frame rate, with no audio. Saves a
   silent `.mp4` by default, or an animated `.gif` if you switch the format toggle.
-- **Open image** — right-click a `PNG` / `JPG` / `WEBP` in Finder → **Open With → snapit** (or use
-  the tray's **Open image…**), annotate it with the full toolset, and save a copy or overwrite the
-  original.
+- **Capture a web app** — opens Chrome under snapit's control and records the console, network,
+  navigations and every click and form fill into one bundle, with a report and a Playwright
+  skeleton.
+- **Open image** — right-click a `PNG` / `JPG` / `WEBP` in Finder → **Open With → snapit** (or
+  **New capture → Open an image** in the app), annotate it with the full toolset, and save a copy or
+  overwrite the original.
 
-Everything stays on your machine — captures go to the clipboard or a folder you choose. Nothing is
-uploaded anywhere.
+Everything stays on your machine — captures go to the clipboard or a folder you choose, and every
+capture in that folder shows up in the app's library. Nothing is uploaded anywhere.
 
 ## Features
 
@@ -51,7 +56,8 @@ uploaded anywhere.
 
 - Freeze-frame capture of the display under the cursor, at native (Retina) resolution.
 - A selection box that's a live window into the frozen screen — **movable** and **corner-resizable**.
-- Annotation tools: rectangle, ellipse, arrow, line, and pen.
+- Annotation tools: rectangle, ellipse, arrow, line, pen and text (`T`).
+- **Redaction** — solid or pixelated, for QA environments that mirror production data.
 - Color presets plus a custom-color popover; **Cmd+Scroll** adjusts stroke thickness with a live
   size preview.
 - Move / select / delete shapes, resize via handles, and full **undo / redo**.
@@ -66,6 +72,12 @@ uploaded anywhere.
   footage.
 - Native **`.mp4`** (H.264 High profile / AAC), encoded with **WebCodecs at constant quality** — bits
   follow the content, so a static screen costs almost nothing and a fast scroll gets what it needs.
+- **Mark moments while recording** — markers land on the recording's timeline and can be renamed
+  or deleted afterwards in the app.
+- **Keep only the last N seconds** — choose the window before you record; older footage is
+  dropped.
+- **Annotate while recording**, burnt into the frame.
+- The record bar remembers your fps, quality, retro window and audio choices.
 - A **draggable Stop pill** floats over the screen; the rest of the overlay is click-through. The
   pill is excluded from the recording itself, so your captures stay clean.
 
@@ -93,16 +105,42 @@ uploaded anywhere.
 - Edit an image that already exists on disk with the same annotation toolset as screenshots — the
   whole image is the canvas.
 - Entry points: **Finder → right-click → Open With → snapit** for `.png` / `.jpg` / `.jpeg` /
-  `.webp` (snapit registers as an _editor_, so it never becomes your default image handler), or the
-  tray's **Open image…** picker.
+  `.webp` (snapit registers as an _editor_, so it never becomes your default image handler), or
+  **New capture → Open an image** in the app.
 - **Save a copy** (default, non-destructive) or **Overwrite original…** (confirmed first); exports at
   the image's native resolution and preserves its format.
 
+**Capture a web app**
+
+- Chrome under snapit's control, collected over the Chrome DevTools Protocol: **console, network,
+  navigations and every click and form fill**, with selectors and an ARIA snapshot per action.
+- **Two phases.** Setup — signing in, navigating to the broken page — is thrown away. Press
+  **Start capture** and the clock restarts, so your sign-in never reaches the report. The session
+  bar always says which phase you are in.
+- **Response bodies** on every failed request, and on successful `xhr` / `fetch` calls up to 32 KB.
+- **A Playwright skeleton** of the session (`generated.spec.ts`), assertions left to you.
+- A recording taken during a session lands in the same bundle, so a step or console error seeks
+  the video to the moment it happened. Mic and system audio toggles are on the session bar.
+
+**Library, reports and analytics**
+
+- **A library** of every capture in the save folder — recordings, GIFs, stills and web sessions —
+  newest first, grouped by day, with filters for Problems, Videos, GIFs, Shots and Web.
+- Rows or browse-mode tiles; **rename in place** (renames the folder on disk), reveal, delete, copy
+  as Markdown, share, or open in a real browser for its devtools.
+- **A report** that reads like a bug report: what went wrong first, then where. A network table
+  with a waterfall, a console tab beside it, and every timestamp seeks the video. Markers show as
+  pins on a rail under the player.
+- **Share** a single `.html` file, or a `.zip` of the bundle when the file would be too big to mail.
+- **Analytics across every capture**, built locally from the files on disk.
+
 **App**
 
-- Background **menu-bar / tray app** (no dock icon) with a branded icon; the image editor is a normal
-  window that appears in the Dock / taskbar while open.
-- **Settings** window to edit both hotkeys and the save folder, persisted across launches.
+- **One window** with a sidebar: Overview, Captures, Analytics, Claude Code, Settings, About. It
+  carries a Dock icon; closing it hides it, and it comes back on the route you left.
+- The **menu bar** keeps only actions: Screenshot, Record, Record GIF, Capture a web app (or Stop and
+  save), Open snapit and Quit — plus an update notice when a newer release exists.
+- **Settings** for the hotkeys, save folder and recording audio, persisted across launches.
 - Capture overlays are excluded from screen capture (content-protected) so they never bleed into a
   recording.
 
@@ -134,7 +172,7 @@ repro steps instead of your prose description of them.
 **Setup**
 
 1. Run snapit — it starts a local MCP server automatically, no config needed.
-2. Tray → **Claude Code (MCP)** → **Copy setup command**, then paste it into a terminal:
+2. Open snapit → **Claude Code** in the sidebar → copy the setup command, then paste it into a terminal:
    ```
    claude mcp add --transport http snapit http://127.0.0.1:47317/mcp --header "Authorization: Bearer <token>"
    ```
@@ -180,8 +218,8 @@ screenshot is several MB of base64 and eats a large chunk of the conversation's 
   Origin headers are checked so a malicious webpage in your browser can't reach it via DNS
   rebinding either.
 - Every request needs a **bearer token**, generated once per install and never sent anywhere but
-  the local client you configure with it (Tray → **Claude Code (MCP)** → **Copy setup command**).
-- If the token ever leaks, Tray → **Claude Code (MCP)** → **Regenerate token…** invalidates it
+  the local client you configure with it (snapit → **Claude Code** page).
+- If the token ever leaks, **Regenerate token…** on the **Claude Code** page invalidates it
   immediately and disconnects any client still using the old one.
 - `capture_screen` / `capture_region` are silent by design — whatever's on your screen becomes
   visible to Claude the moment it calls one. `pick_region` is the human-in-the-loop alternative if
@@ -206,8 +244,8 @@ Grab the latest build for your OS and run it:
 
 > **Linux "Open With":** a bare `.AppImage` doesn't register its file associations until it's
 > integrated into the desktop (e.g. via [`appimaged`](https://github.com/probonopd/go-appimage) or
-> AppImageLauncher). Until then, **Open With → snapit** won't appear in your file manager — use the
-> tray's **Open image…** instead, which works everywhere. macOS and Windows register the association
+> AppImageLauncher). Until then, **Open With → snapit** won't appear in your file manager — use
+> **New capture → Open an image** in the app instead, which works everywhere. macOS and Windows register the association
 > automatically on install.
 
 <details>
@@ -280,16 +318,17 @@ git push --tags
 ## Tech stack
 
 Electron 42 · TypeScript · electron-vite · React 19 · Konva 10. The renderer is **feature-based**
-(`src/renderer/src/features/{screenshot,record,gif,settings}/`), with the Electron main process in
+(`src/renderer/src/features/{screenshot,record,gif,session,captures,shell,…}/`), with the Electron main process in
 `src/main/`. See [`docs/STATUS.md`](docs/STATUS.md) and [`docs/DESIGN.md`](docs/DESIGN.md) for the
 handoff notes and the longer-term roadmap.
 
 ## Declaration
 
 snapit is an **independent, personal project**. It is **local-only**: screenshots and recordings
-are written to your clipboard or a folder you choose, and the app makes no outbound network calls
-and sends no telemetry. The optional [Claude Code (MCP)](#claude-code-mcp) server is the one
-exception — a token-gated, `127.0.0.1`-only listener, off the network by construction. It is
+are written to your clipboard or a folder you choose, and the app sends no telemetry. Its only
+outbound call is an update check against this repo's latest GitHub release. The optional
+[Claude Code (MCP)](#claude-code-mcp) server is a token-gated, `127.0.0.1`-only listener, off the
+network by construction. It is
 provided **as-is**, with no warranty, under the MIT License.
 
 ## License
